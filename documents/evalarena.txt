@@ -1,0 +1,4 @@
+EvalArena is an AI testing and training laboratory.
+EvalArena helps engineers train, benchmark, evaluate and optimize AI models.
+EvalArena supports machine learning, neural networks and large language models.
+EvalArena tracks experiments using accuracy, latency, loss and perplexity.

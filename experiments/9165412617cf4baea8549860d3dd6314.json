@@ -1,0 +1,16 @@
+{
+    "experiment_id": "9165412617cf4baea8549860d3dd6314",
+    "model": "PyTorchNeuralNetwork",
+    "dataset": "Iris",
+    "parameters": {
+        "epochs": 100,
+        "learning_rate": 0.01,
+        "optimizer": "Adam",
+        "loss_function": "CrossEntropyLoss",
+        "hidden_neurons": 8
+    },
+    "accuracy": 0.9666666666666667,
+    "training_time": 3.8011348,
+    "inference_time": 8.949999755714089e-05,
+    "timestamp": "2026-11-23T02:31:19.037858"
+}

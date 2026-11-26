@@ -1,0 +1,15 @@
+{
+    "experiment_id": "144c847b78604869a141b8aab5ec4ce9",
+    "model": "DecisionTree",
+    "dataset": "Iris",
+    "parameters": {
+        "benchmark": "four_model_battle",
+        "epochs": null,
+        "learning_rate": null,
+        "inference_runs": 100
+    },
+    "accuracy": 1.0,
+    "training_time": 0.0031682999979238957,
+    "inference_time": 0.00016856800008099526,
+    "timestamp": "2026-11-23T02:43:55.569867"
+}

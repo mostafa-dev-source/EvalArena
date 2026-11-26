@@ -1,0 +1,5 @@
+EvalArena evaluates AI responses using lexical and semantic similarity.
+Semantic evaluation uses sentence embeddings and cosine similarity.
+Hallucination detection uses Natural Language Inference.
+EvalArena classifies claims as supported, contradicted or unverified.
+EvalArena measures inference latency and generation speed.

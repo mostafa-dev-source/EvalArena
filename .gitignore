@@ -1,0 +1,50 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Pytest
+.pytest_cache
+.pytest-cache/
+.pytest-tmp-*
+.coverage
+htmlcov/
+
+# AI models and checkpoints
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+
+# Vector databases
+vector_store/
+chroma_db/
+*.sqlite3
+
+# Generated files
+.cache/
+logs/
+outputs/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4 @@
+EvalArena supports neural network training using PyTorch.
+Early stopping helps prevent overfitting by monitoring validation loss.
+Hyperparameter optimization searches for effective model configurations.
+Fine-tuning adapts pretrained language models to specialized tasks.

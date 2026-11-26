@@ -1,0 +1,15 @@
+{
+    "experiment_id": "da88d0fd2b1a47a2bf9532963e026a8f",
+    "model": "PyTorchNeuralNetwork",
+    "dataset": "Iris",
+    "parameters": {
+        "benchmark": "four_model_battle",
+        "epochs": 100,
+        "learning_rate": 0.01,
+        "inference_runs": 100
+    },
+    "accuracy": 0.9666666666666667,
+    "training_time": 2.860457499999029,
+    "inference_time": 7.41339999513002e-05,
+    "timestamp": "2026-11-23T02:43:55.574384"
+}

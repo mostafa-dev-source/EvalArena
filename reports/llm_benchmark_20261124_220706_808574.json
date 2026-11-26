@@ -1,0 +1,120 @@
+{
+    "results": [
+        {
+            "model": "distilbert/distilgpt2",
+            "prompt": "EvalArena is",
+            "quality": {
+                "loss": 5.488436593418628,
+                "perplexity": 241.8787562595311,
+                "evaluated_tokens": 113
+            },
+            "inference": {
+                "mean": 0.07529195000824984,
+                "median": 0.07498815000872128,
+                "p95": 0.07830449999892153,
+                "min": 0.07157570001436397,
+                "max": 0.07830449999892153,
+                "std": 0.0019811172968467326,
+                "runs": 10,
+                "warmup_runs": 2,
+                "input_tokens": 5
+            },
+            "generation": {
+                "strategy": "greedy",
+                "runs": 3,
+                "warmup_runs": 1,
+                "total_generated_tokens": 60,
+                "mean_generated_tokens": 20.0,
+                "mean_generation_time": 0.9311011000051318,
+                "p95_generation_time": 0.964363900013268,
+                "mean_tokens_per_second": 21.49363939848335,
+                "tokens_per_second": 21.479944551552745
+            },
+            "memory": {
+                "parameters": 81912576,
+                "parameter_memory_mb": 312.4716796875,
+                "device": "cpu"
+            }
+        },
+        {
+            "model": "checkpoints\\evalarena-gpt2",
+            "prompt": "EvalArena is",
+            "quality": {
+                "loss": 4.412558306634954,
+                "perplexity": 82.480203472328,
+                "evaluated_tokens": 113
+            },
+            "inference": {
+                "mean": 0.07136657999944873,
+                "median": 0.07124005000514444,
+                "p95": 0.07840319999377243,
+                "min": 0.06579739999142475,
+                "max": 0.07840319999377243,
+                "std": 0.004579663504200622,
+                "runs": 10,
+                "warmup_runs": 2,
+                "input_tokens": 5
+            },
+            "generation": {
+                "strategy": "greedy",
+                "runs": 3,
+                "warmup_runs": 1,
+                "total_generated_tokens": 60,
+                "mean_generated_tokens": 20.0,
+                "mean_generation_time": 0.8790941666520666,
+                "p95_generation_time": 0.8900357999955304,
+                "mean_tokens_per_second": 22.75382572631602,
+                "tokens_per_second": 22.750691289612124
+            },
+            "memory": {
+                "parameters": 81912576,
+                "parameter_memory_mb": 312.4716796875,
+                "device": "cpu"
+            }
+        }
+    ],
+    "quality_ranking": [
+        "checkpoints\\evalarena-gpt2",
+        "distilbert/distilgpt2"
+    ],
+    "winners": {
+        "loss": {
+            "models": [
+                "checkpoints\\evalarena-gpt2"
+            ],
+            "value": 4.412558306634954
+        },
+        "perplexity": {
+            "models": [
+                "checkpoints\\evalarena-gpt2"
+            ],
+            "value": 82.480203472328
+        },
+        "mean_latency": {
+            "models": [
+                "checkpoints\\evalarena-gpt2"
+            ],
+            "value": 0.07136657999944873
+        },
+        "p95_latency": {
+            "models": [
+                "distilbert/distilgpt2"
+            ],
+            "value": 0.07830449999892153
+        },
+        "generation_speed": {
+            "models": [
+                "checkpoints\\evalarena-gpt2"
+            ],
+            "value": 22.750691289612124
+        },
+        "parameter_memory": {
+            "models": [
+                "distilbert/distilgpt2",
+                "checkpoints\\evalarena-gpt2"
+            ],
+            "value": 312.4716796875
+        }
+    },
+    "total_models": 2
+}
