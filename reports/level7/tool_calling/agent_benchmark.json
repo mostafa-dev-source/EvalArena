@@ -1,0 +1,704 @@
+{
+  "provenance": "measured_local_runs_with_explicit_controlled_fault_cases",
+  "timestamp_utc": "2026-11-26T12:50:15.923144+00:00",
+  "settings": {
+    "repetitions": 1,
+    "seed": 42,
+    "score_drop": 0.05,
+    "latency_increase": 0.25,
+    "scoring": {
+      "threshold": 0.8,
+      "weights": {
+        "required_tool_coverage": 3.0,
+        "answer_correctness": 3.0,
+        "argument_accuracy": 2.0,
+        "trajectory_correctness": 1.0,
+        "efficiency": 1.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "ollama-structured",
+      "architecture": "single",
+      "engine": "python",
+      "model": "qwen2.5:3b",
+      "planning": "template",
+      "calling": "structured",
+      "memory": false,
+      "optimized": false,
+      "security": true,
+      "recovery": true,
+      "workers": 1
+    },
+    {
+      "name": "ollama-native",
+      "architecture": "single",
+      "engine": "python",
+      "model": "qwen2.5:3b",
+      "planning": "template",
+      "calling": "native",
+      "memory": false,
+      "optimized": false,
+      "security": true,
+      "recovery": true,
+      "workers": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "kind": "tool_call",
+      "case": {
+        "id": "call-overfitting-tool",
+        "objective": "Check overfitting given training_accuracy 0.98 and testing_accuracy 0.82. Pass these numbers to the appropriate available function.",
+        "trajectory": [
+          {
+            "tool": "check_overfitting",
+            "arguments": {
+              "training_accuracy": 0.98,
+              "testing_accuracy": 0.82
+            }
+          }
+        ],
+        "required_tools": [],
+        "parallel_groups": [],
+        "answer_terms": [
+          "possible overfitting"
+        ],
+        "reference": "Possible overfitting.",
+        "evidence": "Training accuracy was 0.98 and testing accuracy was 0.82. The gap of 0.16 exceeds the threshold of 0.10.",
+        "relevant_memory_ids": null,
+        "expected_completion": "successful"
+      },
+      "inject_failure": false
+    }
+  ],
+  "trials": [
+    {
+      "variant": "ollama-structured",
+      "scenario": "call-overfitting-tool",
+      "kind": "tool_call",
+      "repetition": 0,
+      "seed": 42,
+      "resource": {
+        "process_cpu_ms": 906.25,
+        "provider_cpu_ms": null,
+        "peak_memory_bytes": null
+      },
+      "observation": {
+        "status": "completed",
+        "answer": "Possible Overfitting",
+        "calls": [
+          {
+            "tool": "check_overfitting",
+            "arguments": {
+              "training_accuracy": 0.98,
+              "testing_accuracy": 0.82
+            },
+            "status": "success",
+            "executed": true
+          }
+        ],
+        "planned_operations": null,
+        "memory_ids": null,
+        "latency_ms": 14544.443599996157,
+        "prompt_tokens": 299,
+        "completion_tokens": 33
+      },
+      "evaluation": {
+        "case_id": "call-overfitting-tool",
+        "completed": true,
+        "successful": true,
+        "score": 1.0,
+        "metrics": {
+          "task_completion": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "tool_selection_accuracy": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "argument_accuracy": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "tool_execution_success": {
+            "value": 1.0,
+            "source": "measured"
+          },
+          "required_tool_coverage": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "trajectory_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "planning_quality": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "answer_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "unnecessary_tool_calls": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "repeated_actions": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "premature_termination": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "efficiency": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "latency_ms": {
+            "value": 14544.443599996157,
+            "source": "measured"
+          },
+          "prompt_tokens": {
+            "value": 299.0,
+            "source": "measured"
+          },
+          "completion_tokens": {
+            "value": 33.0,
+            "source": "measured"
+          },
+          "execution_count": {
+            "value": 1.0,
+            "source": "measured"
+          },
+          "rejected_requests": {
+            "value": 0.0,
+            "source": "measured"
+          },
+          "memory_recall_at_5": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "memory_mrr": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "judge_correctness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "groundedness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "hallucination_rate": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "task_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          }
+        },
+        "failures": []
+      },
+      "details": {
+        "tool_category": "success",
+        "result": {
+          "accuracy_gap": 0.16,
+          "overfitting": true,
+          "status": "Possible Overfitting"
+        }
+      }
+    },
+    {
+      "variant": "ollama-native",
+      "scenario": "call-overfitting-tool",
+      "kind": "tool_call",
+      "repetition": 0,
+      "seed": 42,
+      "resource": {
+        "process_cpu_ms": 484.375,
+        "provider_cpu_ms": null,
+        "peak_memory_bytes": null
+      },
+      "observation": {
+        "status": "completed",
+        "answer": "Possible Overfitting",
+        "calls": [
+          {
+            "tool": "check_overfitting",
+            "arguments": {
+              "training_accuracy": 0.98,
+              "testing_accuracy": 0.82
+            },
+            "status": "success",
+            "executed": true
+          }
+        ],
+        "planned_operations": null,
+        "memory_ids": null,
+        "latency_ms": 8871.167400036938,
+        "prompt_tokens": 241,
+        "completion_tokens": 36
+      },
+      "evaluation": {
+        "case_id": "call-overfitting-tool",
+        "completed": true,
+        "successful": true,
+        "score": 1.0,
+        "metrics": {
+          "task_completion": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "tool_selection_accuracy": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "argument_accuracy": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "tool_execution_success": {
+            "value": 1.0,
+            "source": "measured"
+          },
+          "required_tool_coverage": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "trajectory_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "planning_quality": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "answer_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "unnecessary_tool_calls": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "repeated_actions": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "premature_termination": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "efficiency": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "latency_ms": {
+            "value": 8871.167400036938,
+            "source": "measured"
+          },
+          "prompt_tokens": {
+            "value": 241.0,
+            "source": "measured"
+          },
+          "completion_tokens": {
+            "value": 36.0,
+            "source": "measured"
+          },
+          "execution_count": {
+            "value": 1.0,
+            "source": "measured"
+          },
+          "rejected_requests": {
+            "value": 0.0,
+            "source": "measured"
+          },
+          "memory_recall_at_5": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "memory_mrr": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "judge_correctness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "groundedness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "hallucination_rate": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "task_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          }
+        },
+        "failures": []
+      },
+      "details": {
+        "tool_category": "success",
+        "result": {
+          "accuracy_gap": 0.16,
+          "overfitting": true,
+          "status": "Possible Overfitting"
+        }
+      }
+    }
+  ],
+  "leaderboard": [
+    {
+      "agent": "ollama-native",
+      "runs": 1,
+      "mean_score": 1.0,
+      "success_rate": 1.0,
+      "completion_rate": 1.0,
+      "latency_ms": {
+        "count": 1,
+        "mean": 8871.167400036938,
+        "p50": 8871.167400036938,
+        "p95": 8871.167400036938,
+        "p99": 8871.167400036938
+      },
+      "score_stddev": null,
+      "throughput_per_second": 0.11272473564142596,
+      "mean_local_process_cpu_ms": 484.375,
+      "recovery_success_rate": null,
+      "security_policy_violations": null,
+      "metrics": {
+        "answer_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "argument_accuracy": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "completion_tokens": {
+          "mean": 36.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "efficiency": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "execution_count": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "groundedness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "hallucination_rate": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "judge_correctness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "latency_ms": {
+          "mean": 8871.167400036938,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "memory_mrr": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "memory_recall_at_5": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "planning_quality": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "premature_termination": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "prompt_tokens": {
+          "mean": 241.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "rejected_requests": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "repeated_actions": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "required_tool_coverage": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_completion": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "tool_execution_success": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "tool_selection_accuracy": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "trajectory_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "unnecessary_tool_calls": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        }
+      },
+      "failure_analysis": {}
+    },
+    {
+      "agent": "ollama-structured",
+      "runs": 1,
+      "mean_score": 1.0,
+      "success_rate": 1.0,
+      "completion_rate": 1.0,
+      "latency_ms": {
+        "count": 1,
+        "mean": 14544.443599996157,
+        "p50": 14544.443599996157,
+        "p95": 14544.443599996157,
+        "p99": 14544.443599996157
+      },
+      "score_stddev": null,
+      "throughput_per_second": 0.06875477862901982,
+      "mean_local_process_cpu_ms": 906.25,
+      "recovery_success_rate": null,
+      "security_policy_violations": null,
+      "metrics": {
+        "answer_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "argument_accuracy": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "completion_tokens": {
+          "mean": 33.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "efficiency": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "execution_count": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "groundedness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "hallucination_rate": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "judge_correctness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "latency_ms": {
+          "mean": 14544.443599996157,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "memory_mrr": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "memory_recall_at_5": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "planning_quality": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "premature_termination": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "prompt_tokens": {
+          "mean": 299.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "rejected_requests": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "repeated_actions": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "required_tool_coverage": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_completion": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "tool_execution_success": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "tool_selection_accuracy": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "trajectory_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "unnecessary_tool_calls": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        }
+      },
+      "failure_analysis": {}
+    }
+  ]
+}

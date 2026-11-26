@@ -1,0 +1,61 @@
+{
+  "outage_provenance": "controlled_fault",
+  "model_recovery": {
+    "status": "degraded",
+    "value": {
+      "model": "qwen2.5:1.5b",
+      "output": {
+        "answer": "The local fallback is online."
+      }
+    },
+    "events": [
+      {
+        "phase": "attempt",
+        "attempt": 1,
+        "failure": null,
+        "detail": null
+      },
+      {
+        "phase": "failure",
+        "attempt": 1,
+        "failure": "transient",
+        "detail": "ConnectionError"
+      },
+      {
+        "phase": "backoff",
+        "attempt": 1,
+        "failure": null,
+        "detail": "0.01"
+      },
+      {
+        "phase": "attempt",
+        "attempt": 2,
+        "failure": null,
+        "detail": null
+      },
+      {
+        "phase": "failure",
+        "attempt": 2,
+        "failure": "transient",
+        "detail": "ConnectionError"
+      },
+      {
+        "phase": "fallback",
+        "attempt": 2,
+        "failure": null,
+        "detail": null
+      },
+      {
+        "phase": "success",
+        "attempt": 2,
+        "failure": null,
+        "detail": null
+      }
+    ],
+    "attempts": 2,
+    "latency_ms": 842.0173000195064
+  },
+  "first_execution": "completed",
+  "resumed_execution": "completed",
+  "operations_reexecuted_on_resume": 0
+}

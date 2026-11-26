@@ -11,9 +11,11 @@ def save_experiment(
     accuracy,
     parameters,
     training_time=None,
-    inference_time=None
+    inference_time=None,
+    *,
+    directory="experiments",
 ):
-    experiment_dir = Path("experiments")
+    experiment_dir = Path(directory)
     experiment_dir.mkdir(parents=True, exist_ok=True)
 
     for attempt in range(5):

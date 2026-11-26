@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 
-def load_experiments():
-    experiment_dir = Path("experiments")
+def load_experiments(directory="experiments"):
+    experiment_dir = Path(directory)
     experiments = []
 
     # TODO 1: If the folder doesn't exist,
@@ -13,7 +13,7 @@ def load_experiments():
         return experiments
 
     # TODO 2: Find all .json files
-    json_files = experiment_dir.glob("*.json")
+    json_files = sorted(experiment_dir.glob("*.json"))
 
     # TODO 3: Open each file and read its JSON
     for json_file in json_files:

@@ -1,0 +1,167 @@
+{
+  "plan": {
+    "tasks": [
+      {
+        "id": "measure",
+        "operation": "measure",
+        "dependencies": [],
+        "arguments": {},
+        "priority": 0
+      },
+      {
+        "id": "assess_gap",
+        "operation": "assess_gap",
+        "dependencies": [
+          "measure"
+        ],
+        "arguments": {
+          "training_accuracy": {
+            "$ref": "measure.training_accuracy"
+          },
+          "testing_accuracy": {
+            "$ref": "measure.testing_accuracy"
+          }
+        },
+        "priority": 0
+      },
+      {
+        "id": "optimize",
+        "operation": "optimize",
+        "dependencies": [
+          "measure",
+          "assess_gap"
+        ],
+        "arguments": {
+          "latency_ms": {
+            "$ref": "measure.inference_latency_ms"
+          }
+        },
+        "priority": 0
+      }
+    ]
+  },
+  "status": "completed",
+  "results": {
+    "measure": {
+      "task_id": "measure",
+      "operation": "measure",
+      "status": "succeeded",
+      "arguments": {},
+      "value": {
+        "model": "LogisticRegression",
+        "dataset": "Iris",
+        "training_accuracy": 0.975,
+        "testing_accuracy": 1.0,
+        "training_seconds": 0.033357699983753264,
+        "inference_latency_ms": 0.1555999624542892,
+        "inference_batch_size": 30,
+        "provenance": "measured_local"
+      },
+      "error": null,
+      "latency_ms": 3795.9259999915957,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    },
+    "assess_gap": {
+      "task_id": "assess_gap",
+      "operation": "assess_gap",
+      "status": "succeeded",
+      "arguments": {
+        "training_accuracy": 0.975,
+        "testing_accuracy": 1.0
+      },
+      "value": {
+        "accuracy_gap": -0.025,
+        "overfitting": false,
+        "status": "No Significant Gap"
+      },
+      "error": null,
+      "latency_ms": 0.08299999171867967,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    },
+    "optimize": {
+      "task_id": "optimize",
+      "operation": "optimize",
+      "status": "succeeded",
+      "arguments": {
+        "latency_ms": 0.1555999624542892
+      },
+      "value": {
+        "recommendation": "Continue monitoring performance.",
+        "priority": "Low"
+      },
+      "error": null,
+      "latency_ms": 0.03539997851476073,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    }
+  },
+  "trace": [
+    {
+      "task_id": "measure",
+      "operation": "measure",
+      "status": "succeeded",
+      "arguments": {},
+      "value": {
+        "model": "LogisticRegression",
+        "dataset": "Iris",
+        "training_accuracy": 0.975,
+        "testing_accuracy": 1.0,
+        "training_seconds": 0.033357699983753264,
+        "inference_latency_ms": 0.1555999624542892,
+        "inference_batch_size": 30,
+        "provenance": "measured_local"
+      },
+      "error": null,
+      "latency_ms": 3795.9259999915957,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    },
+    {
+      "task_id": "assess_gap",
+      "operation": "assess_gap",
+      "status": "succeeded",
+      "arguments": {
+        "training_accuracy": 0.975,
+        "testing_accuracy": 1.0
+      },
+      "value": {
+        "accuracy_gap": -0.025,
+        "overfitting": false,
+        "status": "No Significant Gap"
+      },
+      "error": null,
+      "latency_ms": 0.08299999171867967,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    },
+    {
+      "task_id": "optimize",
+      "operation": "optimize",
+      "status": "succeeded",
+      "arguments": {
+        "latency_ms": 0.1555999624542892
+      },
+      "value": {
+        "recommendation": "Continue monitoring performance.",
+        "priority": "Low"
+      },
+      "error": null,
+      "latency_ms": 0.03539997851476073,
+      "executed": true,
+      "rejected": false,
+      "reused_from": null
+    }
+  ],
+  "replans": 0,
+  "replan_errors": [],
+  "plan_source": "ollama_constrained_schedule",
+  "planner_error": null,
+  "analysis_order": "overfitting_first"
+}

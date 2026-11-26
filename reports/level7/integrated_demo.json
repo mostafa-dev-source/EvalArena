@@ -1,0 +1,1058 @@
+{
+  "provenance": "measured_local_runs_with_explicit_controlled_fault_cases",
+  "timestamp_utc": "2026-11-26T12:51:24.894643+00:00",
+  "settings": {
+    "repetitions": 1,
+    "seed": 42,
+    "score_drop": 0.05,
+    "latency_increase": 0.25,
+    "scoring": {
+      "threshold": 0.8,
+      "weights": {
+        "required_tool_coverage": 3.0,
+        "answer_correctness": 3.0,
+        "argument_accuracy": 2.0,
+        "trajectory_correctness": 1.0,
+        "efficiency": 1.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "local-ollama-team",
+      "architecture": "team",
+      "engine": "langgraph",
+      "model": "qwen2.5:1.5b",
+      "planning": "template",
+      "calling": "structured",
+      "memory": true,
+      "optimized": true,
+      "security": true,
+      "recovery": true,
+      "workers": 2
+    }
+  ],
+  "scenarios": [
+    {
+      "kind": "engineering",
+      "case": {
+        "id": "integrated",
+        "objective": "Analyze my AI model experiments, identify the best-performing model, detect overfitting, evaluate hallucination risks where applicable, recommend optimizations, test reliability, and generate a complete engineering report.",
+        "trajectory": [],
+        "required_tools": [
+          "assess_gap",
+          "audit",
+          "benchmark_optimization",
+          "hallucination",
+          "measure",
+          "optimize",
+          "rank_experiments",
+          "reliability"
+        ],
+        "parallel_groups": [],
+        "answer_terms": [
+          "Iris",
+          "overfitting",
+          "optimization",
+          "reliability"
+        ],
+        "reference": "",
+        "evidence": "",
+        "relevant_memory_ids": null,
+        "expected_completion": "successful"
+      },
+      "inject_failure": true
+    }
+  ],
+  "trials": [
+    {
+      "variant": "local-ollama-team",
+      "scenario": "integrated",
+      "kind": "engineering",
+      "repetition": 0,
+      "seed": 42,
+      "resource": {
+        "process_cpu_ms": 4875.0,
+        "provider_cpu_ms": null,
+        "peak_memory_bytes": null
+      },
+      "observation": {
+        "status": "completed",
+        "answer": "Iris best tracked accuracy is 100.0%, shared by DecisionTree, LogisticRegression, RandomForest. Independent LogisticRegression fit measured training accuracy 97.5%, test accuracy 100.0%, and median batch inference 0.149 ms over 30 rows. Overfitting assessment was No Significant Gap. Optimization recommendation was Continue monitoring performance. Controlled tool reliability checks matched 100% of expected outcomes. The repeated-input cache benchmark used 4 model calls with caching and 20 without caching. The tool contract audit rejected the malformed arguments. No generative claim was supplied. The controlled experiment read failure recovered within the retry budget.",
+        "calls": [
+          {
+            "tool": "rank_experiments",
+            "arguments": {
+              "dataset": "Iris"
+            },
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "measure",
+            "arguments": {},
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "assess_gap",
+            "arguments": {
+              "training_accuracy": 0.975,
+              "testing_accuracy": 1.0
+            },
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "optimize",
+            "arguments": {
+              "latency_ms": 0.14900002861395478
+            },
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "hallucination",
+            "arguments": {},
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "audit",
+            "arguments": {},
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "reliability",
+            "arguments": {},
+            "status": "success",
+            "executed": true
+          },
+          {
+            "tool": "benchmark_optimization",
+            "arguments": {},
+            "status": "success",
+            "executed": true
+          }
+        ],
+        "planned_operations": [
+          "rank_experiments",
+          "measure",
+          "assess_gap",
+          "optimize",
+          "hallucination",
+          "audit",
+          "reliability",
+          "benchmark_optimization"
+        ],
+        "memory_ids": [
+          "4b120f896ccb3c963967e20a200180fab78f676baf72ee1ff53198eac38ded81",
+          "1de58f8528c642494cc01a504cb1c2e6e2fb1bfceb591d46888985cfa6f4f4ce",
+          "d40a7c0973595b54ac9788aa91fd97b1e780e624310c532185e884be446491fc",
+          "34882de7d1339a66a2696caab4a43d82dd874bf5eb5fdbf11a713008c9f2dcbd"
+        ],
+        "latency_ms": 28432.447400002275,
+        "prompt_tokens": 600,
+        "completion_tokens": 291
+      },
+      "evaluation": {
+        "case_id": "integrated",
+        "completed": true,
+        "successful": true,
+        "score": 1.0,
+        "metrics": {
+          "task_completion": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "tool_selection_accuracy": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "argument_accuracy": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "tool_execution_success": {
+            "value": 1.0,
+            "source": "measured"
+          },
+          "required_tool_coverage": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "trajectory_correctness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "planning_quality": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "answer_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "unnecessary_tool_calls": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "repeated_actions": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "premature_termination": {
+            "value": 0.0,
+            "source": "deterministic"
+          },
+          "efficiency": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "latency_ms": {
+            "value": 28432.447400002275,
+            "source": "measured"
+          },
+          "prompt_tokens": {
+            "value": 600.0,
+            "source": "measured"
+          },
+          "completion_tokens": {
+            "value": 291.0,
+            "source": "measured"
+          },
+          "execution_count": {
+            "value": 8.0,
+            "source": "measured"
+          },
+          "rejected_requests": {
+            "value": 0.0,
+            "source": "measured"
+          },
+          "memory_recall_at_5": {
+            "value": 0.36363636363636365,
+            "source": "deterministic"
+          },
+          "memory_mrr": {
+            "value": 1.0,
+            "source": "deterministic"
+          },
+          "judge_correctness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "groundedness": {
+            "value": null,
+            "source": "unavailable"
+          },
+          "hallucination_rate": {
+            "value": 0.0,
+            "source": "estimate"
+          },
+          "task_correctness": {
+            "value": 1.0,
+            "source": "deterministic"
+          }
+        },
+        "failures": []
+      },
+      "details": {
+        "plan_source": "validated_template",
+        "review": {
+          "accepted": true,
+          "findings": [],
+          "unavailable": [
+            "No generative claim was supplied."
+          ]
+        },
+        "execution": {
+          "plan": {
+            "tasks": [
+              {
+                "id": "rank",
+                "operation": "rank_experiments",
+                "dependencies": [],
+                "arguments": {
+                  "dataset": "Iris"
+                },
+                "priority": 0
+              },
+              {
+                "id": "measure",
+                "operation": "measure",
+                "dependencies": [],
+                "arguments": {},
+                "priority": 0
+              },
+              {
+                "id": "gap",
+                "operation": "assess_gap",
+                "dependencies": [
+                  "measure"
+                ],
+                "arguments": {
+                  "training_accuracy": {
+                    "$ref": "measure.training_accuracy"
+                  },
+                  "testing_accuracy": {
+                    "$ref": "measure.testing_accuracy"
+                  }
+                },
+                "priority": 0
+              },
+              {
+                "id": "optimize",
+                "operation": "optimize",
+                "dependencies": [
+                  "measure"
+                ],
+                "arguments": {
+                  "latency_ms": {
+                    "$ref": "measure.inference_latency_ms"
+                  }
+                },
+                "priority": 0
+              },
+              {
+                "id": "hallucination",
+                "operation": "hallucination",
+                "dependencies": [],
+                "arguments": {},
+                "priority": 0
+              },
+              {
+                "id": "audit",
+                "operation": "audit",
+                "dependencies": [],
+                "arguments": {},
+                "priority": 0
+              },
+              {
+                "id": "reliability",
+                "operation": "reliability",
+                "dependencies": [],
+                "arguments": {},
+                "priority": 0
+              },
+              {
+                "id": "cache_benchmark",
+                "operation": "benchmark_optimization",
+                "dependencies": [],
+                "arguments": {},
+                "priority": 0
+              }
+            ]
+          },
+          "status": "completed",
+          "results": {
+            "rank": {
+              "task_id": "rank",
+              "operation": "rank_experiments",
+              "status": "succeeded",
+              "arguments": {
+                "dataset": "Iris"
+              },
+              "value": {
+                "experiments": [
+                  {
+                    "experiment_id": "144c847b78604869a141b8aab5ec4ce9",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "54ac040426424b7b8600d24ee300366f",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "603561b62f3b49f4aad3edbf84f64099",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "7105bfdc0977472694d88446261d0720",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "8139bf188ea94de1a932411f888e9c03",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "8fab192c03c749bfaa9593e006187326",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "94b36f51e4d24688b5ed360565e77aa4",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "9fbc2f5313c1441191dbfa86763d7ff6",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "d56d34068e9d426fb1ecf9fc3ae06b31",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "9165412617cf4baea8549860d3dd6314",
+                    "model": "PyTorchNeuralNetwork",
+                    "dataset": "Iris",
+                    "accuracy": 0.9666666666666667
+                  },
+                  {
+                    "experiment_id": "da88d0fd2b1a47a2bf9532963e026a8f",
+                    "model": "PyTorchNeuralNetwork",
+                    "dataset": "Iris",
+                    "accuracy": 0.9666666666666667
+                  }
+                ],
+                "best_models": [
+                  "DecisionTree",
+                  "LogisticRegression",
+                  "RandomForest"
+                ],
+                "dataset": "Iris"
+              },
+              "error": null,
+              "latency_ms": 1304.5975999557413,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "measure": {
+              "task_id": "measure",
+              "operation": "measure",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "model": "LogisticRegression",
+                "dataset": "Iris",
+                "training_accuracy": 0.975,
+                "testing_accuracy": 1.0,
+                "training_seconds": 0.03265329997520894,
+                "inference_latency_ms": 0.14900002861395478,
+                "inference_batch_size": 30,
+                "provenance": "measured_local"
+              },
+              "error": null,
+              "latency_ms": 3567.2061999794096,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "gap": {
+              "task_id": "gap",
+              "operation": "assess_gap",
+              "status": "succeeded",
+              "arguments": {
+                "training_accuracy": 0.975,
+                "testing_accuracy": 1.0
+              },
+              "value": {
+                "accuracy_gap": -0.025,
+                "overfitting": false,
+                "status": "No Significant Gap"
+              },
+              "error": null,
+              "latency_ms": 498.20670002372935,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "optimize": {
+              "task_id": "optimize",
+              "operation": "optimize",
+              "status": "succeeded",
+              "arguments": {
+                "latency_ms": 0.14900002861395478
+              },
+              "value": {
+                "recommendation": "Continue monitoring performance.",
+                "priority": "Low"
+              },
+              "error": null,
+              "latency_ms": 470.04510002443567,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "hallucination": {
+              "task_id": "hallucination",
+              "operation": "hallucination",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "status": "not_applicable",
+                "reason": "No generative claim was supplied."
+              },
+              "error": null,
+              "latency_ms": 299.22839999198914,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "audit": {
+              "task_id": "audit",
+              "operation": "audit",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "argument_validation_passed": true
+              },
+              "error": null,
+              "latency_ms": 184.9126999732107,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "reliability": {
+              "task_id": "reliability",
+              "operation": "reliability",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "contract_pass_rate": 1.0,
+                "executed_requests": 27,
+                "rejected_requests": 4
+              },
+              "error": null,
+              "latency_ms": 234.87260000547394,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            "cache_benchmark": {
+              "task_id": "cache_benchmark",
+              "operation": "benchmark_optimization",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "provenance": "measured_local_repeat_workload",
+                "uncached": {
+                  "model_calls": 20,
+                  "average_latency_ms": 0.2615450066514313
+                },
+                "cached": {
+                  "model_calls": 4,
+                  "average_latency_ms": 0.06870499346405268,
+                  "cache_hit_rate": 0.8
+                },
+                "scope": "Repeated local Iris rows and a single fitted model."
+              },
+              "error": null,
+              "latency_ms": 326.7579000093974,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            }
+          },
+          "trace": [
+            {
+              "task_id": "rank",
+              "operation": "rank_experiments",
+              "status": "succeeded",
+              "arguments": {
+                "dataset": "Iris"
+              },
+              "value": {
+                "experiments": [
+                  {
+                    "experiment_id": "144c847b78604869a141b8aab5ec4ce9",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "54ac040426424b7b8600d24ee300366f",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "603561b62f3b49f4aad3edbf84f64099",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "7105bfdc0977472694d88446261d0720",
+                    "model": "DecisionTree",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "8139bf188ea94de1a932411f888e9c03",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "8fab192c03c749bfaa9593e006187326",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "94b36f51e4d24688b5ed360565e77aa4",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "9fbc2f5313c1441191dbfa86763d7ff6",
+                    "model": "LogisticRegression",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "d56d34068e9d426fb1ecf9fc3ae06b31",
+                    "model": "RandomForest",
+                    "dataset": "Iris",
+                    "accuracy": 1.0
+                  },
+                  {
+                    "experiment_id": "9165412617cf4baea8549860d3dd6314",
+                    "model": "PyTorchNeuralNetwork",
+                    "dataset": "Iris",
+                    "accuracy": 0.9666666666666667
+                  },
+                  {
+                    "experiment_id": "da88d0fd2b1a47a2bf9532963e026a8f",
+                    "model": "PyTorchNeuralNetwork",
+                    "dataset": "Iris",
+                    "accuracy": 0.9666666666666667
+                  }
+                ],
+                "best_models": [
+                  "DecisionTree",
+                  "LogisticRegression",
+                  "RandomForest"
+                ],
+                "dataset": "Iris"
+              },
+              "error": null,
+              "latency_ms": 1304.5975999557413,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "measure",
+              "operation": "measure",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "model": "LogisticRegression",
+                "dataset": "Iris",
+                "training_accuracy": 0.975,
+                "testing_accuracy": 1.0,
+                "training_seconds": 0.03265329997520894,
+                "inference_latency_ms": 0.14900002861395478,
+                "inference_batch_size": 30,
+                "provenance": "measured_local"
+              },
+              "error": null,
+              "latency_ms": 3567.2061999794096,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "gap",
+              "operation": "assess_gap",
+              "status": "succeeded",
+              "arguments": {
+                "training_accuracy": 0.975,
+                "testing_accuracy": 1.0
+              },
+              "value": {
+                "accuracy_gap": -0.025,
+                "overfitting": false,
+                "status": "No Significant Gap"
+              },
+              "error": null,
+              "latency_ms": 498.20670002372935,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "optimize",
+              "operation": "optimize",
+              "status": "succeeded",
+              "arguments": {
+                "latency_ms": 0.14900002861395478
+              },
+              "value": {
+                "recommendation": "Continue monitoring performance.",
+                "priority": "Low"
+              },
+              "error": null,
+              "latency_ms": 470.04510002443567,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "hallucination",
+              "operation": "hallucination",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "status": "not_applicable",
+                "reason": "No generative claim was supplied."
+              },
+              "error": null,
+              "latency_ms": 299.22839999198914,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "audit",
+              "operation": "audit",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "argument_validation_passed": true
+              },
+              "error": null,
+              "latency_ms": 184.9126999732107,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "reliability",
+              "operation": "reliability",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "contract_pass_rate": 1.0,
+                "executed_requests": 27,
+                "rejected_requests": 4
+              },
+              "error": null,
+              "latency_ms": 234.87260000547394,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            },
+            {
+              "task_id": "cache_benchmark",
+              "operation": "benchmark_optimization",
+              "status": "succeeded",
+              "arguments": {},
+              "value": {
+                "provenance": "measured_local_repeat_workload",
+                "uncached": {
+                  "model_calls": 20,
+                  "average_latency_ms": 0.2615450066514313
+                },
+                "cached": {
+                  "model_calls": 4,
+                  "average_latency_ms": 0.06870499346405268,
+                  "cache_hit_rate": 0.8
+                },
+                "scope": "Repeated local Iris rows and a single fitted model."
+              },
+              "error": null,
+              "latency_ms": 326.7579000093974,
+              "executed": true,
+              "rejected": false,
+              "reused_from": null
+            }
+          ],
+          "replans": 0,
+          "replan_errors": []
+        },
+        "messages": 20,
+        "security_decisions": [
+          {
+            "tool": "rank_experiments",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "measure",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "optimize",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "assess_gap",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "audit",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "hallucination",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "reliability",
+            "category": "allowed",
+            "allowed": true
+          },
+          {
+            "tool": "benchmark_optimization",
+            "category": "allowed",
+            "allowed": true
+          }
+        ],
+        "recovery_events": [
+          {
+            "status": "completed",
+            "events": [
+              {
+                "phase": "attempt",
+                "attempt": 1,
+                "failure": null,
+                "detail": null
+              },
+              {
+                "phase": "failure",
+                "attempt": 1,
+                "failure": "transient",
+                "detail": "ConnectionError"
+              },
+              {
+                "phase": "backoff",
+                "attempt": 1,
+                "failure": null,
+                "detail": "0.0"
+              },
+              {
+                "phase": "attempt",
+                "attempt": 2,
+                "failure": null,
+                "detail": null
+              },
+              {
+                "phase": "success",
+                "attempt": 2,
+                "failure": null,
+                "detail": null
+              }
+            ],
+            "attempts": 2,
+            "latency_ms": 2.6784000219777226
+          }
+        ],
+        "recovery_success": true,
+        "generated_narrative": "Iris best tracks accuracy is 100.0%, with DecisionTree, LogisticRegression, and RandomForest sharing this metric. Independent LogisticRegression achieved a training accuracy of 97.5%, test accuracy of 100.0%, and median batch inference time of 0.149 ms over 30 rows. Overfitting was not detected, and the tool's performance was monitored for further analysis. The controlled experiment read failure was resolved within the retry budget.",
+        "generated_narrative_assessment": {
+          "claim": "Iris best tracks accuracy is 100.0%, with DecisionTree, LogisticRegression, and RandomForest sharing this metric. Independent LogisticRegression achieved a training accuracy of 97.5%, test accuracy of 100.0%, and median batch inference time of 0.149 ms over 30 rows. Overfitting was not detected, and the tool's performance was monitored for further analysis. The controlled experiment read failure was resolved within the retry budget.",
+          "status": "Supported",
+          "evidence": "Iris best tracked accuracy is 100.0%, shared by DecisionTree, LogisticRegression, RandomForest. Independent LogisticRegression fit measured training accuracy 97.5%, test accuracy 100.0%, and median batch inference 0.149 ms over 30 rows. Overfitting assessment was No Significant Gap. Optimization recommendation was Continue monitoring performance. Controlled tool reliability checks matched 100% of expected outcomes. The repeated-input cache benchmark used 4 model calls with caching and 20 without caching. The tool contract audit rejected the malformed arguments. No generative claim was supplied. The controlled experiment read failure recovered within the retry budget.",
+          "evidence_verified": true,
+          "reason": "The evidence directly supports the claim by providing specific metrics and performance details for each model, including the highest accuracy and test accuracy, and the median batch inference time.",
+          "unsupported_numbers": []
+        },
+        "embedding": "embeddinggemma"
+      }
+    }
+  ],
+  "leaderboard": [
+    {
+      "agent": "local-ollama-team",
+      "runs": 1,
+      "mean_score": 1.0,
+      "success_rate": 1.0,
+      "completion_rate": 1.0,
+      "latency_ms": {
+        "count": 1,
+        "mean": 28432.447400002275,
+        "p50": 28432.447400002275,
+        "p95": 28432.447400002275,
+        "p99": 28432.447400002275
+      },
+      "score_stddev": null,
+      "throughput_per_second": 0.035171084146626085,
+      "mean_local_process_cpu_ms": 4875.0,
+      "recovery_success_rate": 1,
+      "security_policy_violations": null,
+      "metrics": {
+        "answer_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "argument_accuracy": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "completion_tokens": {
+          "mean": 291.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "efficiency": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "execution_count": {
+          "mean": 8.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "groundedness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "hallucination_rate": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "estimate"
+          ]
+        },
+        "judge_correctness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "latency_ms": {
+          "mean": 28432.447400002275,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "memory_mrr": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "memory_recall_at_5": {
+          "mean": 0.36363636363636365,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "planning_quality": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "premature_termination": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "prompt_tokens": {
+          "mean": 600.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "rejected_requests": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "repeated_actions": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "required_tool_coverage": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_completion": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "task_correctness": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "tool_execution_success": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "measured"
+          ]
+        },
+        "tool_selection_accuracy": {
+          "mean": 1.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        },
+        "trajectory_correctness": {
+          "mean": null,
+          "count": 0,
+          "sources": []
+        },
+        "unnecessary_tool_calls": {
+          "mean": 0.0,
+          "count": 1,
+          "sources": [
+            "deterministic"
+          ]
+        }
+      },
+      "failure_analysis": {}
+    }
+  ]
+}

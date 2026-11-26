@@ -1,4 +1,5 @@
 
+from copy import deepcopy
 import io
 import math
 import time
@@ -6,7 +7,6 @@ import time
 import torch
 
 from torch import nn
-from torch.ao.quantization import quantize_dynamic
 
 
 def get_model_size_mb(model):
@@ -20,16 +20,16 @@ def get_model_size_mb(model):
 
 
 def quantize_model(model):
+    """Create a CPU inference copy with dynamically quantized int8 linear layers."""
     if not isinstance(model, nn.Module):
         raise ValueError("Expected a PyTorch model.")
 
-    model = model.cpu().eval()
+    from torchao.quantization import Int8DynamicActivationInt8WeightConfig, quantize_
 
-    quantized_model = quantize_dynamic(
-        model,
-        {nn.Linear},
-        dtype=torch.qint8,
-        inplace=False,
+    quantized_model = deepcopy(model).cpu().eval()
+    quantize_(
+        quantized_model,
+        Int8DynamicActivationInt8WeightConfig(version=2, set_inductor_config=False),
     )
 
     return quantized_model

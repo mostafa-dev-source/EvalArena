@@ -65,6 +65,14 @@ def test_quantization_preserves_original():
     assert get_model_size_mb(model) == original_size
 
 
+def test_quantization_keeps_original_training_mode():
+    model = TinyModel().train()
+    quantized = quantize_model(model)
+
+    assert model.training
+    assert not quantized.training
+
+
 def test_quantized_output_shape():
 
     model = TinyModel()

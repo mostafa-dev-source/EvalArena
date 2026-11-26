@@ -1,0 +1,29 @@
+{
+    "experiment_id": "031c8a52fd5b49b9ad8f0b63775bff17",
+    "model": "ollama-native",
+    "dataset": "Level7-agent-benchmark",
+    "parameters": {
+        "settings": {
+            "repetitions": 1,
+            "seed": 42,
+            "score_drop": 0.05,
+            "latency_increase": 0.25,
+            "scoring": {
+                "threshold": 0.8,
+                "weights": {
+                    "required_tool_coverage": 3.0,
+                    "answer_correctness": 3.0,
+                    "argument_accuracy": 2.0,
+                    "trajectory_correctness": 1.0,
+                    "efficiency": 1.0
+                }
+            }
+        },
+        "success_rate": 1.0,
+        "provenance": "measured_local_runs_with_explicit_controlled_fault_cases"
+    },
+    "accuracy": 1.0,
+    "training_time": null,
+    "inference_time": null,
+    "timestamp": "2026-11-26T14:43:59.222143"
+}

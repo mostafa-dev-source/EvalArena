@@ -1,0 +1,44 @@
+[
+  {
+    "case": {
+      "id": "successful-gap",
+      "objective": "Assess a model trained at 98% and tested at 82%.",
+      "trajectory": [{"tool": "check_overfitting", "arguments": {"training_accuracy": 0.98, "testing_accuracy": 0.82}}],
+      "answer_terms": ["overfitting"],
+      "reference": "Possible overfitting because the accuracy gap is 16 percentage points.",
+      "evidence": "Training accuracy 98%. Testing accuracy 82%. The gap is 16 percentage points and suggests possible overfitting.",
+      "expected_completion": "successful"
+    },
+    "observation": {
+      "status": "completed",
+      "answer": "Possible overfitting. The gap is 16 percentage points.",
+      "calls": [{"tool": "check_overfitting", "arguments": {"training_accuracy": 0.98, "testing_accuracy": 0.82}, "status": "success"}]
+    }
+  },
+  {
+    "case": {
+      "id": "partial-optimization",
+      "objective": "Find the model metrics and recommend a latency optimization.",
+      "trajectory": [{"tool": "get_model_metrics"}, {"tool": "recommend_optimization", "arguments": {"latency_ms": 120}}],
+      "answer_terms": ["benchmark"],
+      "expected_completion": "partial"
+    },
+    "observation": {
+      "status": "completed",
+      "answer": "The model takes 120 ms.",
+      "calls": [{"tool": "get_model_metrics", "status": "success"}]
+    }
+  },
+  {
+    "case": {
+      "id": "failed-model-comparison",
+      "objective": "Compare model A and model B.",
+      "trajectory": [{"tool": "compare_models"}],
+      "expected_completion": "failed"
+    },
+    "observation": {
+      "status": "max_steps_reached",
+      "calls": [{"tool": "compare_models", "status": "rejected", "executed": false}]
+    }
+  }
+]

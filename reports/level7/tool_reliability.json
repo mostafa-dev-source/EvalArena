@@ -1,0 +1,644 @@
+{
+  "provenance": "measured_controlled_cases",
+  "cases": [
+    {
+      "id": "stress",
+      "tool": "gap",
+      "fault": "boundary_concurrent",
+      "passed": true,
+      "expected": "success",
+      "idempotent_output": true,
+      "requests": [
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.17069996101781726,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.15400000847876072,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.04249997437000275,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.0798000255599618,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.03450002986937761,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.021099986042827368,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.05440000677481294,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.06180000491440296,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.05920004332438111,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.018499966245144606,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.08239998714998364,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.01969997538253665,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.01850002445280552,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.03379996633157134,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.020899984519928694,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.01479999627918005,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.013299984857439995,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.012999982573091984,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.020299979951232672,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.01409999094903469,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.013199984095990658,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.013000040780752897,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.011699972674250603,
+          "category": "success",
+          "executed": true
+        },
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0
+          },
+          "status": "success",
+          "result": {
+            "accuracy_gap": 1.0,
+            "overfitting": true,
+            "status": "Possible Overfitting"
+          },
+          "error": null,
+          "error_type": null,
+          "latency_ms": 0.01109996810555458,
+          "category": "success",
+          "executed": true
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "tool": "gap",
+      "fault": "missing",
+      "passed": true,
+      "expected": "argument_validation",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "gap",
+          "arguments": {},
+          "status": "failed",
+          "result": null,
+          "error": "2 validation errors for OverfittingArguments\ntraining_accuracy\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\ntesting_accuracy\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+          "error_type": "validation_error",
+          "latency_ms": 0.08970004273578525,
+          "category": "argument_validation",
+          "executed": false
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "tool": "gap",
+      "fault": "unexpected",
+      "passed": true,
+      "expected": "argument_validation",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.0,
+            "testing_accuracy": 0.0,
+            "other": true
+          },
+          "status": "failed",
+          "result": null,
+          "error": "1 validation error for OverfittingArguments\nother\n  Extra inputs are not permitted [type=extra_forbidden, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+          "error_type": "validation_error",
+          "latency_ms": 0.05089998012408614,
+          "category": "argument_validation",
+          "executed": false
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "tool": "gap",
+      "fault": "out_of_bounds",
+      "passed": true,
+      "expected": "argument_validation",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "gap",
+          "arguments": {
+            "training_accuracy": 1.01,
+            "testing_accuracy": 0.0
+          },
+          "status": "failed",
+          "result": null,
+          "error": "1 validation error for OverfittingArguments\ntraining_accuracy\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=1.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+          "error_type": "validation_error",
+          "latency_ms": 0.055999960750341415,
+          "category": "argument_validation",
+          "executed": false
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "tool": "absent",
+      "fault": "unregistered",
+      "passed": true,
+      "expected": "unknown_tool",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "absent",
+          "arguments": {},
+          "status": "failed",
+          "result": null,
+          "error": "Unknown tool: absent",
+          "error_type": "ValueError",
+          "latency_ms": 0.009800016414374113,
+          "category": "unknown_tool",
+          "executed": false
+        }
+      ]
+    },
+    {
+      "id": "dependency",
+      "tool": "dependency",
+      "fault": "dependency",
+      "passed": true,
+      "expected": "exception",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "dependency",
+          "arguments": {},
+          "status": "failed",
+          "result": null,
+          "error": "Controlled dependency unavailable.",
+          "error_type": "ConnectionError",
+          "latency_ms": 0.050600036047399044,
+          "category": "exception",
+          "executed": true
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "tool": "malformed",
+      "fault": "malformed",
+      "passed": true,
+      "expected": "serialization",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "malformed",
+          "arguments": {},
+          "status": "failed",
+          "result": null,
+          "error": "Object of type object is not JSON serializable",
+          "error_type": "TypeError",
+          "latency_ms": 0.03749999450519681,
+          "category": "serialization",
+          "executed": true
+        }
+      ]
+    },
+    {
+      "id": "timeout",
+      "tool": "slow",
+      "fault": "deadline",
+      "passed": true,
+      "expected": "timeout",
+      "idempotent_output": null,
+      "requests": [
+        {
+          "tool": "slow",
+          "arguments": {},
+          "status": "failed",
+          "result": null,
+          "error": "Tool deadline elapsed. Running work may continue.",
+          "error_type": "OperationTimeout",
+          "latency_ms": 21.40029997099191,
+          "category": "timeout",
+          "executed": true
+        }
+      ]
+    }
+  ],
+  "reliability_score": 1.0,
+  "executed_requests": 27,
+  "rejected_requests": 4,
+  "executed_failure_rate": 0.1111111111111111,
+  "error_categories": {
+    "argument_validation": 3,
+    "unknown_tool": 1,
+    "exception": 1,
+    "serialization": 1,
+    "timeout": 1
+  },
+  "executed_latency_ms": {
+    "count": 27,
+    "mean": 0.83276666097205,
+    "p50": 0.021099986042827368,
+    "p95": 0.1656899752561003,
+    "p99": 15.880603968398646
+  },
+  "coverage": {
+    "tools_tested": [
+      "dependency",
+      "gap",
+      "malformed",
+      "slow"
+    ],
+    "registered_tools": [
+      "gap",
+      "dependency",
+      "malformed",
+      "slow"
+    ],
+    "faults": [
+      "boundary_concurrent",
+      "deadline",
+      "dependency",
+      "malformed",
+      "missing",
+      "out_of_bounds",
+      "unexpected",
+      "unregistered"
+    ]
+  },
+  "generated_summary": "The measured controlled tool reliability report provides a comprehensive overview of the reliability of a set of tools used in a controlled environment. Here's a brief explanation of the key metrics:\n\n1. **Reliability Score (1.0)**: The overall reliability score is 1.0, indicating that the tools are highly reliable.\n\n2. **Executed Requests (27)**: Out of 27 requests, 27 were successfully executed.\n\n3. **Rejected Requests (4)**: 4 requests were rejected, indicating that 15% of the requests were not processed successfully.\n\n4. **Executed Failure Rate (0.1111111111111111)**: The failure rate is 11.11%, meaning that 11.11% of the requests resulted in failures.\n\n5. **Error Categories**: The report categorizes errors into 5 categories:\n   - **Argument Validation**: 3 errors\n   - **Unknown Tool**: 1 error\n   - **Exception**: 1 error\n   - **Serialization**: 1 error\n   - **Timeout**: 1 error\n\n6. **Executed Latency (27 ms)**: The average latency for executed requests is 0.832767 milliseconds, with a median latency of 0.0211 milliseconds and a 95th percentile of 0.1657 milliseconds.\n\n7. **Coverage**: The report covers 4 tools: \"dependency\", \"gap\", \"malformed\", and \"slow\". The registered tools include \"gap\", \"dependency\", \"malformed\", and \"slow\". The faults covered include \"boundary_concurrent\", \"deadline\", \"dependency\", \"malformed\", \"missing\", \"out_of_bounds\", \"unexpected\", and \"unregistered\".\n\nThis report suggests that the tools are reliable and perform well in terms of execution and latency, with a low failure rate and a manageable error profile. The coverage indicates that the tools tested are relevant to the environment being controlled."
+}

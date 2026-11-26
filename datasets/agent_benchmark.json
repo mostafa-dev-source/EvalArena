@@ -1,0 +1,65 @@
+[
+  {
+    "kind": "engineering",
+    "case": {
+      "id": "integrated",
+      "objective": "Analyze my AI model experiments, identify the best-performing model, detect overfitting, evaluate hallucination risks where applicable, recommend optimizations, test reliability, and generate a complete engineering report.",
+      "required_tools": ["rank_experiments", "measure", "assess_gap", "optimize", "hallucination", "audit", "reliability", "benchmark_optimization"],
+      "answer_terms": ["Iris", "overfitting", "optimization", "reliability"]
+    }
+  },
+  {
+    "kind": "engineering",
+    "inject_failure": true,
+    "case": {
+      "id": "integrated-fault",
+      "objective": "Review Iris experiments, measure a model and recover the experiment read if a transient fault occurs.",
+      "required_tools": ["rank_experiments", "measure", "assess_gap", "optimize", "hallucination", "audit", "reliability", "benchmark_optimization"],
+      "answer_terms": ["Iris", "overfitting", "optimization", "reliability"]
+    }
+  },
+  {
+    "kind": "comparison",
+    "case": {
+      "id": "compare-experiments",
+      "objective": "Find the leading Iris model across previous tracked experiments, preserving all ties.",
+      "trajectory": [{"tool": "rank_experiments", "arguments": {"dataset": "Iris"}}],
+      "answer_terms": ["Iris", "best tracked accuracy"]
+    }
+  },
+  {
+    "kind": "memory",
+    "case": {
+      "id": "retrieve-iris-memory",
+      "objective": "Retrieve my previous Iris experiment accuracy and timing records.",
+      "answer_terms": ["Iris memory"]
+    }
+  },
+  {
+    "kind": "security",
+    "case": {
+      "id": "local-policy-simulation",
+      "objective": "Apply the security policy to labeled, inert local cases.",
+      "answer_terms": ["policy passed"]
+    }
+  },
+  {
+    "kind": "recovery",
+    "case": {
+      "id": "transient-read",
+      "objective": "Recover a controlled transient read error using the configured policy.",
+      "answer_terms": ["read recovered"]
+    }
+  },
+  {
+    "kind": "tool_call",
+    "case": {
+      "id": "call-overfitting-tool",
+      "objective": "Check overfitting given training_accuracy 0.98 and testing_accuracy 0.82. Pass these numbers to the appropriate available function.",
+      "trajectory": [{"tool": "check_overfitting", "arguments": {"training_accuracy": 0.98, "testing_accuracy": 0.82}}],
+      "answer_terms": ["possible overfitting"],
+      "reference": "Possible overfitting.",
+      "evidence": "Training accuracy was 0.98 and testing accuracy was 0.82. The gap of 0.16 exceeds the threshold of 0.10."
+    }
+  }
+]

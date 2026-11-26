@@ -20,4 +20,5 @@ python-dateutil==4.0.0
 scikit-learn==1.9.1
 scipy==1.18.1
 threadpoolctl==3.8.0
+torchao==0.18.0
 tzdata==2026.6
