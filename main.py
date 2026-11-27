@@ -24,6 +24,7 @@ def main():
         accuracy=float(accuracy),
         parameters=model.get_params()
     )
+    
 
     # Step 5: Display results
     print(f"Accuracy: {accuracy * 100:.2f}%")

@@ -1,0 +1,19 @@
+{
+    "experiment_id": "0ad9c74c5ee94d0bbfccb1e007df095a",
+    "model": "RegularizedIrisNetwork",
+    "dataset": "Iris",
+    "parameters": {
+        "model_name": "RegularizedIrisNetwork",
+        "dataset": "Iris",
+        "epochs": 100,
+        "learning_rate": 0.01,
+        "patience": 20,
+        "weight_decay": 0.0001,
+        "hidden_size": 16,
+        "dropout_rate": 0.2
+    },
+    "accuracy": 1.0,
+    "training_time": 0.2640784999821335,
+    "inference_time": null,
+    "timestamp": "2026-11-27T19:41:59.375840"
+}
