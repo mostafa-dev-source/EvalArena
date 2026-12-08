@@ -1,4 +1,4 @@
-
+# Exposes generation and local fine-tuning endpoints.
 from fastapi import (
     APIRouter,
     Depends,
@@ -7,9 +7,11 @@ from fastapi import (
 
 from evalarena.api.dependencies import (
     get_llm_service,
+    get_fine_tuning_service,
 )
 
 from evalarena.api.schemas.llm import (
+    FineTuningRequest,
     GenerationRequest,
     GenerationResponse,
 )
@@ -19,6 +21,8 @@ from evalarena.api.services.llm_service import (
     ModelUnavailableError,
 )
 
+
+from evalarena.api.services.fine_tuning_service import FineTuningService
 
 router = APIRouter(
     prefix="/api/v1/llm",
@@ -64,3 +68,13 @@ def generate_text(
             status_code=422,
             detail="Invalid generation input or context length.",
         )
+
+@router.post("/fine-tune", status_code=201)
+def fine_tune_model(
+    request: FineTuningRequest,
+    service: FineTuningService = Depends(get_fine_tuning_service),
+) -> dict:
+    try:
+        return service.fine_tune(request)
+    except (RuntimeError, OSError) as error:
+        raise HTTPException(status_code=503, detail="Local fine-tuning is unavailable") from error

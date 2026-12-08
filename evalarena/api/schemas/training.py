@@ -1,3 +1,5 @@
+# Validates classical and neural training API requests and responses.
+# Validates classical and neural training API requests and responses.
 
 from typing import Literal
 
@@ -107,3 +109,24 @@ class NeuralTrainingResponse(BaseModel):
     val_loss: list[float]
 
     configuration: dict
+
+class ClassicalTrainingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    model_name: Literal["LogisticRegression", "DecisionTree", "RandomForest"] = "LogisticRegression"
+
+
+class ClassicalTrainingResponse(BaseModel):
+    experiment_id: str
+    model: str
+    dataset: str
+    training_accuracy: float
+    testing_accuracy: float
+    training_seconds: float
+    overfitting_gap: float
+    inference_latency_ms: float
+    inference_batch_size: int
+    inference_runs: int
+    average_inference_latency_ms: float
+    p95_inference_latency_ms: float
+    inference_rows_per_second: float
+    provenance: str

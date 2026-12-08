@@ -1,4 +1,4 @@
-
+# Validates RAG indexing, query, and evaluation payloads.
 from typing import Literal
 
 from pydantic import (
@@ -92,6 +92,7 @@ class RAGIndexRequest(BaseModel):
 
 
 class RAGEvaluationRequest(BaseModel):
+    persist: bool = False
 
     model_config = ConfigDict(
         extra="forbid",

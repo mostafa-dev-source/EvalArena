@@ -105,9 +105,9 @@ class AgentRunRepository(BaseRepository[AgentRun]):
             if not isinstance(accepted, bool):
                 raise ValueError("Accepted must be boolean")
 
-            if new_status != "completed":
+            if new_status not in ("completed", "failed", "cancelled"):
                 raise ValueError(
-                    "Reviewer decision requires a completed run"
+                    "Reviewer decision requires a terminal run"
                 )
 
         now = datetime.now(timezone.utc)
@@ -122,16 +122,13 @@ class AgentRunRepository(BaseRepository[AgentRun]):
             "cancelled",
         }:
 
-            if run.started_at is None:
-                run.started_at = now
-
             run.finished_at = now
 
         if duration_ms is not None:
 
             run.duration_ms = duration_ms
 
-        elif run.finished_at is not None:
+        elif run.finished_at is not None and run.started_at is not None:
 
             run.duration_ms = (
                 run.finished_at - run.started_at
@@ -231,7 +228,7 @@ class AgentRunRepository(BaseRepository[AgentRun]):
             .label("cancelled_runs"),
 
             func.count(AgentRun.id)
-            .filter(AgentRun.accepted.is_(True))
+            .filter(AgentRun.status == "completed", AgentRun.accepted.is_(True))
             .label("accepted_runs"),
 
             func.count(AgentRun.id)
@@ -293,6 +290,7 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
         security_details: dict | None = None,
         call_id: UUID | None = None,
         attempt: int = 1,
+        sequence_number: int | None = None,
     ) -> ToolExecution:
 
         if status not in self.VALID_STATUSES:
@@ -337,6 +335,23 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
         if run.status != "running":
             raise ValueError("Agent run is not running")
 
+        if sequence_number is not None and (type(sequence_number) is not int or sequence_number < 1):
+            raise ValueError("Invalid tool sequence number")
+        if call_id is not None:
+            previous = self.session.scalar(select(ToolExecution).where(
+                ToolExecution.agent_run_id == agent_run_id, ToolExecution.call_id == call_id,
+            ).order_by(ToolExecution.attempt.desc()).limit(1))
+            if attempt == 1 and previous is not None:
+                raise ValueError("Tool call already recorded")
+            if attempt > 1 and (
+                previous is None or previous.attempt + 1 != attempt
+                or previous.status not in ("failed", "timeout")
+                or previous.tool_name != tool_name or previous.agent_role != agent_role
+                or (sequence_number is not None and previous.sequence_number is not None
+                    and sequence_number <= previous.sequence_number)
+            ):
+                raise ValueError("Retry does not follow a matching failed attempt")
+
         data = {
             "agent_run_id": agent_run_id,
             "agent_role": agent_role,
@@ -349,6 +364,7 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
             "error_message": error_message,
             "security_details": security_details or {},
             "attempt": attempt,
+            "sequence_number": sequence_number,
         }
 
         if call_id is not None:
@@ -370,6 +386,7 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
             select(ToolExecution)
             .where(ToolExecution.agent_run_id == run_id)
             .order_by(
+                ToolExecution.sequence_number.asc().nulls_first(),
                 ToolExecution.created_at.asc(),
                 ToolExecution.id.asc(),
             )
@@ -393,6 +410,8 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
 
             func.count(ToolExecution.id)
             .label("total_calls"),
+            func.count(func.distinct(func.row(ToolExecution.agent_run_id, ToolExecution.call_id)))
+            .label("logical_calls"),
 
             func.count(ToolExecution.id)
             .filter(ToolExecution.status == "success")
@@ -415,10 +434,12 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
             .label("retry_attempts"),
 
             func.avg(ToolExecution.duration_ms)
+            .filter(ToolExecution.status != "rejected")
             .label("average_latency_ms"),
 
             func.percentile_cont(0.95)
             .within_group(ToolExecution.duration_ms)
+            .filter(ToolExecution.status != "rejected")
             .label("p95_latency_ms"),
         )
 
@@ -443,12 +464,14 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
         for row in results:
 
             item = dict(row)
+            item["total_attempts"] = item["total_calls"]
+            item["executed_attempts"] = item["total_attempts"] - item["rejected_calls"]
 
+            item["request_success_rate"] = item["successful_calls"] / item["total_attempts"]
             item["success_rate"] = (
-                item["successful_calls"]
-                / item["total_calls"]
+                item["successful_calls"] / item["executed_attempts"]
+                if item["executed_attempts"] else None
             )
-
             item["rejection_rate"] = (
                 item["rejected_calls"]
                 / item["total_calls"]

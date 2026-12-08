@@ -1,11 +1,17 @@
-
+# Fine-tunes local language models and records the checkpoint and database outcome.
+from hashlib import sha256
 import json
 import shutil
 
 from pathlib import Path
 from threading import Lock
 from tempfile import mkdtemp
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+from evalarena.database.services.experiment_service import (
+    ExperimentMeasurements, ExperimentPersistenceService, ExperimentSpecification,
+    MetricMeasurement, TrainingMeasurement,
+)
 
 from sklearn.model_selection import train_test_split
 
@@ -34,8 +40,11 @@ class FineTuningService:
         model_path="checkpoints/evalarena-gpt2",
         dataset_path="datasets/evalarena_training.json",
         output_directory="checkpoints/fine_tuned",
+        *,
+        persistence: ExperimentPersistenceService | None = None,
     ):
 
+        self.persistence = persistence
         self.model_path = Path(model_path)
 
         self.dataset_path = Path(dataset_path)
@@ -183,9 +192,50 @@ class FineTuningService:
 
                 shutil.rmtree(temporary_path)
 
-    def fine_tune(
+    def fine_tune(self, request: FineTuningRequest) -> dict:
+        if self.persistence is None:
+            return self._fine_tune(request)
+        checksum = sha256(self.dataset_path.read_bytes()).hexdigest()
+        specification = ExperimentSpecification(
+            model_name="EvalArena-GPT2", model_version="fine-tuned-" + uuid4().hex,
+            dataset_name=self.dataset_path.stem, dataset_version="sha256-" + checksum[:32],
+            dataset_checksum=checksum, parameters=request.model_dump(),
+            framework="pytorch", experiment_type="llm_fine_tuning",
+            evaluation_protocol=f"language-validation-20-seed-42-max-{request.max_length}",
+        )
+        experiment_id = self.persistence.start(specification)
+        try:
+            report = self._fine_tune(request, experiment_id=experiment_id)
+            metrics = [
+                MetricMeasurement(name=name, value=report[stage][name], split=f"validation_{stage}")
+                for stage in ("before", "after") for name in ("loss", "perplexity")
+            ]
+            parameter_info = report["parameter_info"]
+            metrics.append(MetricMeasurement(
+                name="trainable_parameter_count", value=parameter_info["trainable_parameters"],
+                split="training", unit="parameters",
+            ))
+            self.persistence.complete(experiment_id, ExperimentMeasurements(
+                metrics=metrics, parameter_count=parameter_info.get("total_parameters"),
+                training=TrainingMeasurement(
+                    training_seconds=report["training_time"], epochs_trained=report["epochs_trained"],
+                    hyperparameters=report["configuration"], history=report["history"],
+                ),
+                artifact_path=str(self.output_directory / experiment_id.hex),
+                details={"checkpoint_manifest": "training_report.json",
+                         "training_examples": report["training_examples"],
+                         "validation_examples": report["validation_examples"]},
+            ))
+        except Exception:
+            # A published filesystem checkpoint is retained for reconciliation if SQL fails.
+            self.persistence.fail(experiment_id)
+            raise
+        return {**report, "experiment_id": experiment_id.hex}
+
+    def _fine_tune(
         self,
         request: FineTuningRequest,
+        *, experiment_id: UUID | None = None,
     ):
 
         with self.lock:
@@ -205,7 +255,7 @@ class FineTuningService:
                 )
 
             # Generate a unique experiment ID.
-            run_id = uuid4().hex
+            run_id = (experiment_id or uuid4()).hex
 
             output_path = (
                 self.output_directory / run_id

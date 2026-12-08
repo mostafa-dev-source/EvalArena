@@ -40,6 +40,8 @@ class ToolExecution(Base):
             "attempt >= 1",
             name="valid_attempt",
         ),
+        CheckConstraint("sequence_number > 0", name="valid_sequence_number"),
+        UniqueConstraint("agent_run_id", "sequence_number", name="uq_tool_executions_run_sequence"),
         UniqueConstraint(
             "agent_run_id",
             "call_id",
@@ -92,6 +94,8 @@ class ToolExecution(Base):
         server_default="1",
         nullable=False,
     )
+
+    sequence_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     duration_ms: Mapped[float] = mapped_column(
         Float,

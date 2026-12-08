@@ -11,13 +11,19 @@ from evalarena.api.services.neural_training_service import (
     NeuralTrainingService,
 )
 from evalarena.api.services.agent_service import AgentService
+from evalarena.api.services.fine_tuning_service import FineTuningService
+from evalarena.api.services.classical_training_service import ClassicalTrainingService
+from evalarena.database.services.experiment_service import ExperimentPersistenceService
 
 
 # Reuse service instances instead of loading models repeatedly.
 llm_service = LLMService()
 rag_service = RAGService()
-rag_evaluation_service = RAGEvaluationService()
-neural_training_service = NeuralTrainingService()
+experiment_persistence = ExperimentPersistenceService()
+rag_evaluation_service = RAGEvaluationService(persistence=experiment_persistence)
+fine_tuning_service = FineTuningService(persistence=experiment_persistence)
+neural_training_service = NeuralTrainingService(persistence=experiment_persistence)
+classical_training_service = ClassicalTrainingService(experiment_persistence)
 agent_service = AgentService()
 
 
@@ -39,3 +45,9 @@ def get_neural_training_service():
 
 def get_agent_service():
     return agent_service
+
+def get_classical_training_service() -> ClassicalTrainingService:
+    return classical_training_service
+
+def get_fine_tuning_service() -> FineTuningService:
+    return fine_tuning_service

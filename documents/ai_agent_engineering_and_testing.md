@@ -1,4 +1,4 @@
-# Level 7 implementation notes
+# Level 7 — AI Agent Engineering and Testing
 
 ## #053 Agent memory systems
 
@@ -10,7 +10,7 @@ Use `AgentMemory.remember` to write evidence, `retrieve` to filter by kind and e
 
 ```bash
 python -m pytest tests/test_agent_memory.py
-python -m scripts.level7 053
+python -m scripts.run_agent_demos 053
 ```
 
 The demo requires local Ollama and the `embeddinggemma` and `qwen2.5:3b` models. It prints retrieved memory IDs and measured retrieval metrics. Retrieval is approximate, context packing budgets the memory payload, and Chroma collections are local application stores. Production multi-process writers would require coordinated retention and a separately authenticated storage boundary.
@@ -23,7 +23,7 @@ The verified local run used `qwen2.5:1.5b` with `embeddinggemma`. Precision@5 wa
 
 ```bash
 python -m pytest tests/test_agent_planning.py
-python -m scripts.level7 054
+python -m scripts.run_agent_demos 054
 ```
 
 The demo fits an existing Iris estimator on the CPU and uses the measured accuracy and latency to run the two downstream checks. The wall deadline and cancellation signal stop new scheduling. In-flight handlers are allowed to finish. Operation contracts and domain-specific completion criteria belong in trusted application code. Recovery and durable coordination are covered later in this level.
@@ -38,7 +38,7 @@ Each role gets a separate Chroma scope when memory is enabled. The manager decid
 
 ```bash
 python -m pytest tests/test_agent_team.py
-python -m scripts.level7 055
+python -m scripts.run_agent_demos 055
 ```
 
 Role handlers are typed Python specialists. The local LLM writes the demo narrative from the reviewed evidence. Traces preserve delegation order and can differ when workers finish concurrently. Training and experiment ranking are separate observations.
@@ -51,7 +51,7 @@ The evaluator scores attempted calls, successful calls, required coverage, argum
 
 ```bash
 python -m pytest tests/test_agent_evaluator.py
-python -m scripts.level7 056
+python -m scripts.run_agent_demos 056
 ```
 
 `Scoring` controls weights and the pass threshold. Judge estimates can change across models and runs. Ordered trajectory scoring accepts annotated parallel groups. Use larger labeled datasets, calibrated references and claim-level human review for broader claims.
@@ -64,7 +64,7 @@ The three fixtures produced one successful execution and two completed execution
 
 ```bash
 python -m pytest tests/test_tool_executor.py tests/test_tool_reliability.py
-python -m scripts.level7 057 --output reports/level7/tool_reliability.json
+python -m scripts.run_agent_demos 057 --output reports/level7/tool_reliability.json
 ```
 
 The reliability score is the fraction of labeled checks meeting their expected outcome. Executed failure rates include deliberately injected faults. A timed-out Python thread retains its worker slot until completion and may still perform its work.
@@ -77,7 +77,7 @@ The policy gate independently checks role capabilities, payload budgets, safe wo
 
 ```bash
 python -m pytest tests/test_agent_security.py
-python -m scripts.level7 058 --output reports/level7/agent_security.json
+python -m scripts.run_agent_demos 058 --output reports/level7/agent_security.json
 ```
 
 The labeled comparison observes whether mock capabilities run or fixture text reaches context. Detection uses a small heuristic and can miss paraphrases, while tested permission checks remain independent. File tools need their own race-safe file handling. The benchmark exercises local inert fixtures with no external targets.
@@ -92,7 +92,7 @@ The protected simulation blocked all seven labeled mock effects. Pattern detecti
 
 ```bash
 python -m pytest tests/test_agent_recovery.py
-python -m scripts.level7 059
+python -m scripts.run_agent_demos 059
 ```
 
 The demo injects an Ollama transport failure and uses a real local model as the fallback. Python threads that exceed their deadline may continue. Recovery avoids automatic replay and fallback for such in-flight work.
@@ -107,7 +107,7 @@ The default profiles compare direct single-agent execution, a sequential team, a
 
 ```bash
 python -m pytest tests/test_agent_benchmark.py
-python -m scripts.level7 060 --output reports/level7/integrated_demo.json
+python -m scripts.run_agent_demos 060 --output reports/level7/integrated_demo.json
 python -m scripts.benchmark_agents --repetitions 2
 python -m scripts.benchmark_agents --live --repetitions 1 --output reports/level7/tool_calling
 ```

@@ -1,3 +1,4 @@
+# Trains CPU neural networks and persists validated experiment measurements.
 
 from pathlib import Path
 from threading import Lock
@@ -28,6 +29,10 @@ from evalarena.api.schemas.training import (
     NeuralTrainingRequest,
     NeuralTrainingResponse,
 )
+from evalarena.api.services.iris_training_persistence import classification_metrics, iris_experiment
+from evalarena.database.services.experiment_service import (
+    ExperimentMeasurements, ExperimentPersistenceService, MetricMeasurement, TrainingMeasurement,
+)
 
 
 class NeuralTrainingService:
@@ -35,9 +40,12 @@ class NeuralTrainingService:
     def __init__(
         self,
         directory="experiments",
+        *,
+        persistence: ExperimentPersistenceService | None = None,
     ):
 
         self.directory = directory
+        self.persistence = persistence
 
         self.lock = Lock()
 
@@ -61,6 +69,48 @@ class NeuralTrainingService:
         raise ValueError("Unsupported model.")
 
     def train(
+        self,
+        request: NeuralTrainingRequest,
+    ) -> NeuralTrainingResponse:
+        if self.persistence is None:
+            response = self._train(request)
+            experiment_path = save_experiment(
+                model_name=request.model_name, dataset_name=request.dataset,
+                accuracy=response.testing_accuracy, parameters=response.configuration,
+                training_time=response.training_time, directory=self.directory,
+            )
+            response.experiment_id = Path(experiment_path).stem
+            return response
+
+        parameters = request.model_dump()
+        if request.model_name == "IrisNeuralNetwork":
+            parameters.pop("hidden_size")
+            parameters.pop("dropout_rate")
+        specification = iris_experiment(
+            request.model_name, "pytorch", parameters, "iris-holdout-20-validation-25-seed-42",
+        )
+
+        def train_and_measure():
+            response = self._train(request)
+            metrics = classification_metrics(
+                response.training_accuracy, response.testing_accuracy, response.validation_accuracy,
+            )
+            metrics.append(MetricMeasurement(name="loss", value=response.best_val_loss, split="validation"))
+            return response, ExperimentMeasurements(
+                parameter_count=response.total_parameters, metrics=metrics,
+                training=TrainingMeasurement(
+                    training_seconds=response.training_time, epochs_trained=response.epochs_trained,
+                    best_validation_loss=response.best_val_loss, stopped_early=response.stopped_early,
+                    hyperparameters=response.configuration,
+                    history={"training_loss": response.train_loss, "validation_loss": response.val_loss},
+                ),
+            )
+
+        experiment_id, response = self.persistence.execute(specification, train_and_measure)
+        response.experiment_id = experiment_id.hex
+        return response
+
+    def _train(
         self,
         request: NeuralTrainingRequest,
     ) -> NeuralTrainingResponse:
@@ -155,20 +205,6 @@ class NeuralTrainingService:
                 train_loss=history["train_loss"],
                 val_loss=history["val_loss"],
                 configuration=configuration,
-            )
-
-            # Reuse our existing experiment tracker.
-            experiment_path = save_experiment(
-                model_name=request.model_name,
-                dataset_name=request.dataset,
-                accuracy=testing_accuracy,
-                parameters=configuration,
-                training_time=training_time,
-                directory=self.directory,
-            )
-
-            response.experiment_id = (
-                Path(experiment_path).stem
             )
 
             return response

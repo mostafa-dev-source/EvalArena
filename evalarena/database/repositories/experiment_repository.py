@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from evalarena.database.models import (
@@ -161,10 +161,6 @@ class ExperimentRepository(BaseRepository[Experiment]):
             "cancelled",
         }:
 
-            # Pending experiments may be cancelled before starting.
-            if experiment.started_at is None:
-                experiment.started_at = now
-
             experiment.finished_at = now
 
         if new_status == "failed":
@@ -187,10 +183,28 @@ class ExperimentRepository(BaseRepository[Experiment]):
         experiment_type: str = "classification",
         higher_is_better: bool = True,
         limit: int = 10,
+        *,
+        evaluation_protocol: str | None = None,
+        model_version_id: UUID | None = None,
+        offset: int = 0,
+        unique_models: bool = False,
     ) -> list[dict]:
+        statement = self.leaderboard_statement(
+            dataset_version_id, metric_name, split, experiment_type, higher_is_better, limit,
+            evaluation_protocol=evaluation_protocol, model_version_id=model_version_id, offset=offset,
+            unique_models=unique_models,
+        )
+        return [dict(row) for row in self.session.execute(statement).mappings()]
 
-        if not 1 <= limit <= 100:
-            raise ValueError("Limit must be between 1 and 100")
+    @staticmethod
+    def leaderboard_statement(
+        dataset_version_id: UUID, metric_name: str = "accuracy", split: str = "test",
+        experiment_type: str = "classification", higher_is_better: bool = True, limit: int = 10,
+        *, evaluation_protocol: str | None = None, model_version_id: UUID | None = None,
+        offset: int = 0, unique_models: bool = False,
+    ):
+        if not 1 <= limit <= 100 or offset < 0:
+            raise ValueError("Invalid leaderboard pagination")
 
         # Accuracy should be ranked descending,
         # while loss and perplexity should be ascending.
@@ -208,6 +222,9 @@ class ExperimentRepository(BaseRepository[Experiment]):
                 Dataset.name.label("dataset_name"),
                 DatasetVersion.version.label("dataset_version"),
                 EvaluationMetric.value.label("score"),
+                EvaluationMetric.name.label("metric"),
+                EvaluationMetric.split.label("split"),
+                Experiment.evaluation_protocol,
             )
             .select_from(Experiment)
             .join(
@@ -228,23 +245,25 @@ class ExperimentRepository(BaseRepository[Experiment]):
                 Experiment.status == "completed",
                 Experiment.dataset_version_id == dataset_version_id,
                 Experiment.experiment_type == experiment_type,
+                Experiment.evaluation_protocol == evaluation_protocol,
+                Experiment.evaluation_protocol.is_not(None),
+                DatasetVersion.configuration["version_verified"].as_boolean().is_(True),
+                ModelVersion.configuration["version_verified"].as_boolean().is_(True),
                 EvaluationMetric.name == metric_name,
                 EvaluationMetric.split == split,
             )
-            .order_by(ordering, Experiment.id.asc())
-            .limit(limit)
         )
 
-        results = self.session.execute(
-            statement
-        ).mappings().all()
-
-        return [
-            {
-                "rank": rank,
-                **dict(result),
-                "metric": metric_name,
-                "split": split,
-            }
-            for rank, result in enumerate(results, start=1)
-        ]
+        if model_version_id is not None:
+            statement = statement.where(Experiment.model_version_id == model_version_id)
+        if unique_models:
+            statement = statement.add_columns(func.row_number().over(
+                partition_by=Model.id, order_by=(ordering, Experiment.id.asc()),
+            ).label("model_position"))
+        candidates = statement.subquery()
+        ranked_order = candidates.c.score.desc() if higher_is_better else candidates.c.score.asc()
+        columns = [column for column in candidates.c if column.key != "model_position"]
+        ranked = select(*columns, func.rank().over(order_by=ranked_order).label("rank"))
+        if unique_models:
+            ranked = ranked.where(candidates.c.model_position == 1)
+        return ranked.order_by(ranked_order, candidates.c.experiment_id).offset(offset).limit(limit)

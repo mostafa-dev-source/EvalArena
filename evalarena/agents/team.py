@@ -1,11 +1,13 @@
-"""Supervisor, scoped specialists, and a comparable local LangGraph workflow."""
+# Coordinates specialized agents and emits observed tool execution events.
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 import json
 from pathlib import Path
 from threading import Lock
+from time import perf_counter
 from typing import Literal, TypedDict
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 
@@ -14,6 +16,7 @@ from evalarena.agents.memory import AgentMemory, ChromaMemory, Scope
 from evalarena.agents.model_work import measure_iris
 from evalarena.agents.planning import Budget, Execution, Object, Operation, Plan, PlanExecutor, TaskRejected, TaskSpec
 from evalarena.agents.security import PolicyError, SecurityGate, inspect_evidence, redact
+from evalarena.agents.recovery import Recovery, RetryPolicy
 from evalarena.agents.tool_executor import ToolExecutor
 from evalarena.agents.tool_registry import ToolRegistry
 from evalarena.agents.tool_schemas import EmptyArguments, OptimizationArguments, OverfittingArguments, StrictArguments
@@ -128,6 +131,21 @@ class WorkflowState(TypedDict, total=False):
     review: Review
 
 
+@dataclass(frozen=True)
+class ToolAttempt:
+    call_id: UUID
+    sequence_number: int
+    attempt: int
+    role: Role
+    tool: str
+    status: Literal["success", "failed", "rejected", "timeout"]
+    duration_ms: float
+    arguments: Object
+    result: JsonValue = None
+    error_type: str | None = None
+    security_category: str | None = None
+
+
 class ManagerAgent:
     """Delegate registered capabilities and send the resulting evidence to a reviewer."""
 
@@ -145,9 +163,19 @@ class ManagerAgent:
             security: SecurityGate | None = None,
             deduplicate: bool = True,
             execute_plan: Callable[[PlanExecutor, Plan], Execution] | None = None,
+            tool_observer: Callable[[ToolAttempt], None] | None = None,
+            retry_operations: frozenset[str] = frozenset(),
             **execution_options) -> TeamResult:
         Scope(session=session)
         log = MessageLog()
+        sequence_lock = Lock()
+        sequence_number = 0
+
+        def reserve_sequence() -> int:
+            nonlocal sequence_number
+            with sequence_lock:
+                sequence_number += 1
+                return sequence_number
         if security is not None:
             shared_evidence = tuple(
                 inspected.content for item in shared_evidence
@@ -166,25 +194,65 @@ class ManagerAgent:
 
         def delegate(name: str, role: Role, capability: Capability) -> Operation:
             def handler(args: Object) -> JsonValue:
+                call_id = uuid4() if tool_observer else None
+                authorization_started = perf_counter()
+                original_sequence = reserve_sequence() if tool_observer else 0
                 try:
                     if security is not None:
                         security.authorize(role, name, args)
                     validated = capability.arguments.model_validate(args).model_dump(mode="json")
                 except (PolicyError, ValidationError) as error:
+                    if tool_observer:
+                        tool_observer(ToolAttempt(
+                            call_id, original_sequence, 1, role, name, "rejected",
+                            (perf_counter() - authorization_started) * 1000, {},
+                            error_type=type(error).__name__,
+                            security_category=error.category if isinstance(error, PolicyError) else "argument_validation",
+                        ))
                     log.send(role, "manager", "failure", name, {"type": type(error).__name__})
                     raise TaskRejected(type(error).__name__) from None
                 log.send("manager", role, "delegate", name, redact(validated) if security else validated)
                 context = contexts[role]
-                try:
-                    value = capability.validate_output(capability.handler(validated, context))
-                    json.dumps(value, allow_nan=False)
-                    if security is not None:
-                        value = security.protect_output(value)
-                        if isinstance(value, dict) and value.get("quarantined"):
-                            raise ValueError("Tool output was quarantined.")
-                except Exception as error:
-                    log.send(role, "manager", "failure", name, {"type": type(error).__name__})
-                    raise
+                attempt_number = 0
+
+                def invoke():
+                    nonlocal attempt_number
+                    attempt_number += 1
+                    sequence = original_sequence if attempt_number == 1 or not tool_observer else reserve_sequence()
+                    started = perf_counter()
+                    try:
+                        result = capability.validate_output(capability.handler(validated, context))
+                        json.dumps(result, allow_nan=False)
+                        if security is not None:
+                            result = security.protect_output(result)
+                            if isinstance(result, dict) and result.get("quarantined"):
+                                raise PolicyError("quarantined_output")
+                    except Exception as error:
+                        if tool_observer:
+                            tool_observer(ToolAttempt(
+                                call_id, sequence, attempt_number, role, name,
+                                "timeout" if isinstance(error, TimeoutError) else "failed",
+                                (perf_counter() - started) * 1000, redact(validated),
+                                error_type=type(error).__name__,
+                                security_category=error.category if isinstance(error, PolicyError) else None,
+                            ))
+                        log.send(role, "manager", "failure", name, {"type": type(error).__name__})
+                        raise
+                    if tool_observer:
+                        tool_observer(ToolAttempt(
+                            call_id, sequence, attempt_number, role, name, "success",
+                            (perf_counter() - started) * 1000, redact(validated), redact(result),
+                            security_category="allowed" if security else None,
+                        ))
+                    return result
+
+                if name in retry_operations:
+                    recovery = Recovery(RetryPolicy(attempts=2)).run(invoke, idempotent=True)
+                    if recovery.status != "completed":
+                        raise RuntimeError("Read-only capability failed after recovery")
+                    value = recovery.value
+                else:
+                    value = invoke()
                 log.send(role, "manager", "result", name, value)
                 if context.private is not None:
                     try:
@@ -247,12 +315,15 @@ class ClaimArguments(StrictArguments):
 
 
 def specialists(directory: str | Path = "experiments", *,
-                assess_claim: Callable[[str, str], JsonValue] | None = None) -> AgentDirectory:
+                assess_claim: Callable[[str, str], JsonValue] | None = None,
+                load_experiment_records: Callable[[str], list[dict]] | None = None) -> AgentDirectory:
     """Build the default CPU-based engineering team from existing EvalArena tools."""
     def rank(args: Object, context: AgentContext) -> JsonValue:
+        records = (load_experiment_records(args["dataset"]) if load_experiment_records
+                   else load_experiments(directory))
         rows = [
             {key: row[key] for key in ("experiment_id", "model", "dataset", "accuracy")}
-            for row in load_experiments(directory)
+            for row in records
             if row.get("dataset") == args["dataset"] and type(row.get("accuracy")) in (int, float)
             and 0 <= row["accuracy"] <= 1
         ]

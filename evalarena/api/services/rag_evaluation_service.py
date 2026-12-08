@@ -1,5 +1,10 @@
-
+# Evaluates RAG answers and optionally persists structured measurements.
 from time import perf_counter
+from uuid import uuid4
+
+from evalarena.database.services.experiment_service import (
+    ExperimentMeasurements, ExperimentPersistenceService, ExperimentSpecification, MetricMeasurement,
+)
 from threading import Lock
 
 from evalarena.rag.generator import OllamaGenerator
@@ -20,9 +25,11 @@ class RAGEvaluationService:
         self,
         model_name="qwen2.5:3b",
         judge=None,
+        persistence: ExperimentPersistenceService | None = None,
     ):
 
         self.model_name = model_name
+        self.persistence = persistence
 
         # Allow mock judges during testing.
         self.judge = (
@@ -35,7 +42,29 @@ class RAGEvaluationService:
 
         self.lock = Lock()
 
-    def evaluate(
+    def evaluate(self, request: RAGEvaluationRequest) -> RAGEvaluationResponse:
+        if not request.persist:
+            return self._evaluate(request)
+
+        def evaluate_and_measure():
+            response = self._evaluate(request)
+            metrics = [
+                MetricMeasurement(name=name, value=getattr(response, name), split="test", unit="ratio")
+                for name in ("correctness", "faithfulness", "relevance", "exact_match", "token_f1")
+            ]
+            metrics.append(MetricMeasurement(
+                name="latency_ms", value=response.evaluation_latency_ms, split="test", unit="ms",
+            ))
+            return response, ExperimentMeasurements(metrics=metrics, details={"judge_model": response.judge_model})
+
+        specification = ExperimentSpecification(
+            model_name=self.model_name, model_version="unversioned-judge-" + uuid4().hex[:12],
+            framework="ollama", experiment_type="rag_evaluation",
+        )
+        _, response = (self.persistence or ExperimentPersistenceService()).execute(specification, evaluate_and_measure)
+        return response
+
+    def _evaluate(
         self,
         request: RAGEvaluationRequest,
     ) -> RAGEvaluationResponse:

@@ -1,4 +1,4 @@
-"""Scoped agent memory with a persistent, embedded Chroma collection."""
+# Stores scoped agent memories and indexes experiment evidence in Chroma.
 
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
@@ -254,8 +254,12 @@ class AgentMemory:
                                  kind=kind, tags=tags)
 
     def ingest_experiments(self, directory: str | Path = "experiments") -> list[str]:
+        return self.ingest_experiment_records(load_experiments(directory))
+
+    def ingest_experiment_records(self, experiments: Sequence[Mapping]) -> list[str]:
+        """Index records supplied by a PostgreSQL query or a compatibility consumer."""
         records = []
-        for experiment in load_experiments(directory):
+        for experiment in experiments:
             fields = ("experiment_id", "model", "dataset", "accuracy", "training_time", "inference_time")
             evidence = {key: experiment[key] for key in fields if key in experiment}
             tags = {"experiment_id": str(evidence["experiment_id"]), "dataset": str(evidence["dataset"])}

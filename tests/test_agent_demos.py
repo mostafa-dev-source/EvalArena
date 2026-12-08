@@ -4,7 +4,7 @@ import pytest
 
 from evalarena.agents.local_llm import Generation
 from evalarena.benchmarking.agent_benchmark import local_embeddings, unsupported_numbers
-from scripts.level7 import DEMOS
+from scripts.run_agent_demos import DEMOS
 
 
 class DemoModel:

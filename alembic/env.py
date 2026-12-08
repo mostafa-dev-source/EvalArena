@@ -47,7 +47,7 @@ def run_migrations_online():
     engine = create_engine(
         settings.database_url,
         poolclass=pool.NullPool,
-        connect_args={"connect_timeout": 5},
+        connect_args={"connect_timeout": settings.db_connect_timeout, "options": "-c timezone=UTC"},
         hide_parameters=True,
     )
 

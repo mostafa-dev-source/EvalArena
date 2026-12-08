@@ -556,7 +556,7 @@ def write_agent_reports(report: dict, directory: Path, *, charts: bool = True) -
         writer.writeheader()
         for row in report["leaderboard"]:
             writer.writerow({**row, **{f"{key}_ms": row["latency_ms"][key] for key in ("p50", "p95", "p99")}})
-    lines = ["# EvalArena Level 7 benchmark", "",
+    lines = ["# EvalArena Level 7 — AI Agent Engineering and Testing Benchmark", "",
              "Durations and counts came from local runs. Security and recovery faults are controlled simulations. "
              "Provider resource use and peak memory are unavailable. A small workload is suitable for smoke testing.", "",
              "| Variant | Trials | Success | Mean score | P95 ms |",

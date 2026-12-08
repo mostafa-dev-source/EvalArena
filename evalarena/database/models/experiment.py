@@ -38,7 +38,8 @@ class Experiment(Base):
         ),
         CheckConstraint(
             "finished_at IS NULL OR "
-            "(started_at IS NOT NULL AND finished_at >= started_at)",
+            "(started_at IS NOT NULL AND finished_at >= started_at) OR "
+            "(status = 'cancelled' AND started_at IS NULL AND finished_at >= created_at)",
             name="valid_execution_time",
         ),
         Index(
@@ -76,6 +77,8 @@ class Experiment(Base):
         nullable=False,
         index=True,
     )
+
+    evaluation_protocol: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     status: Mapped[str] = mapped_column(
         String(20),

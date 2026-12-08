@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from collections.abc import Iterator
 
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -11,10 +12,17 @@ from sqlalchemy.orm import Session, sessionmaker
 from evalarena.database.config import get_database_settings
 
 
+class DatabaseConfigurationError(RuntimeError):
+    """The database cannot be configured with the supplied settings."""
+
+
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
 
-    settings = get_database_settings()
+    try:
+        settings = get_database_settings()
+    except ValidationError:
+        raise DatabaseConfigurationError("Invalid database configuration") from None
 
     # Create a reusable database connection pool.
     return create_engine(
@@ -24,7 +32,7 @@ def get_engine() -> Engine:
         pool_timeout=settings.db_pool_timeout,
         pool_recycle=settings.db_pool_recycle,
         pool_pre_ping=True,
-        connect_args={"connect_timeout": 5},
+        connect_args={"connect_timeout": settings.db_connect_timeout, "options": "-c timezone=UTC"},
         echo=False,
         hide_parameters=True,
     )

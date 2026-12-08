@@ -1,9 +1,9 @@
-"""Small, measured CPU workloads shared by agent workflows and demonstrations."""
+# Measures small CPU workloads shared by agents and API training services.
 
 
 def measure_iris(model_name: str = "LogisticRegression") -> dict:
     """Fit an existing EvalArena estimator and measure held-out accuracy and latency."""
-    from statistics import median
+    from statistics import mean, median, quantiles
 
     from evalarena.benchmarking.benchmark import benchmark_inference, benchmark_training
     from evalarena.data.dataset import load_dataset
@@ -21,6 +21,10 @@ def measure_iris(model_name: str = "LogisticRegression") -> dict:
         "training_seconds": training_seconds,
         "inference_latency_ms": median(durations) * 1000,
         "inference_batch_size": len(x_test),
+        "inference_runs": len(durations),
+        "average_inference_latency_ms": mean(durations) * 1000,
+        "p95_inference_latency_ms": quantiles(durations, n=100, method="inclusive")[94] * 1000,
+        "inference_rows_per_second": len(x_test) * len(durations) / sum(durations),
         "provenance": "measured_local",
     }
 

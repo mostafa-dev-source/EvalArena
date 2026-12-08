@@ -1,4 +1,4 @@
-# EvalArena Level 7 benchmark
+# EvalArena Level 7 — AI Agent Engineering and Testing Benchmark
 
 Durations and counts came from local runs. Security and recovery faults are controlled simulations. Provider resource use and peak memory are unavailable. A small workload is suitable for smoke testing.
 
