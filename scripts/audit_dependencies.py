@@ -97,9 +97,21 @@ def validate_coverage(inventory: dict, audit: dict) -> int:
 
 
 def github_advisories(path: str, query: dict) -> list[dict]:
+    import os
+
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "EvalArena-dependency-audit",
+    }
+
+    # Authenticate GitHub advisory requests when a token is available.
+    token = os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
     request = Request(
         f"{GITHUB_API}{path}?{urlencode({**query, 'per_page': 100})}",
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "EvalArena-dependency-audit"},
+        headers=headers,
     )
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
