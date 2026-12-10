@@ -98,10 +98,36 @@ jobs:
       - run: python -m alembic upgrade head && python -m alembic check
       - name: Verify the worker and run the regression suite
         run: |
-          python -m celery -A evalarena.jobs.celery_app:celery_app worker --pool=prefork --loglevel=WARNING > worker.log 2>&1 &
+          python -m celery -A evalarena.jobs.celery_app:celery_app worker --pool=prefork --loglevel=INFO > worker.log 2>&1 &
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
-          python -m celery -A evalarena.jobs.celery_app:celery_app inspect ping --timeout=12
+
+          ready=0
+
+          for attempt in $(seq 1 12); do
+            echo "Checking Celery worker: attempt $attempt/12"
+
+            if ! kill -0 "$worker_pid" 2>/dev/null; then
+              echo "Celery worker crashed during startup"
+              cat worker.log
+              exit 1
+            fi
+
+            if python -m celery -A evalarena.jobs.celery_app:celery_app inspect ping --timeout=5; then
+              ready=1
+              break
+            fi
+
+            sleep 5
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "Celery worker failed to become ready"
+            cat worker.log
+            exit 1
+          fi
+
+          echo "Celery worker is ready"
           python -m pytest -q -rs
       - name: Audit installed Python dependencies
         run: pip-audit --local --skip-editable --strict
