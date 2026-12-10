@@ -1,0 +1,490 @@
+{
+  "requested_users": 50,
+  "distinct_requesting_users": 50,
+  "min_active_users": 50,
+  "max_active_users": 50,
+  "steady_seconds": 30.002,
+  "ramp_seconds": 2.05,
+  "initialization_failures": 0,
+  "expired_users": 0,
+  "response_codes": {
+    "200": 504
+  },
+  "total": {
+    "endpoint": "Aggregated",
+    "requests": 504,
+    "failures": 0,
+    "average_ms": 946.2583677936534,
+    "p50_ms": 280,
+    "p95_ms": 5800,
+    "p99_ms": 6400,
+    "requests_per_second": 16.79908142062788
+  },
+  "endpoints": [
+    {
+      "endpoint": "/api/v1/auth/me",
+      "requests": 36,
+      "failures": 0,
+      "average_ms": 607.8489310000602,
+      "p50_ms": 180,
+      "p95_ms": 5500,
+      "p99_ms": 5970.61302900147,
+      "requests_per_second": 1.1999343871877057
+    },
+    {
+      "endpoint": "/api/v1/datasets",
+      "requests": 80,
+      "failures": 0,
+      "average_ms": 846.3029477499731,
+      "p50_ms": 210,
+      "p95_ms": 6300,
+      "p99_ms": 7158.2758399999875,
+      "requests_per_second": 2.666520860417124
+    },
+    {
+      "endpoint": "/api/v1/experiments",
+      "requests": 138,
+      "failures": 0,
+      "average_ms": 1115.536295891221,
+      "p50_ms": 480,
+      "p95_ms": 5800,
+      "p99_ms": 6600,
+      "requests_per_second": 4.599748484219538
+    },
+    {
+      "endpoint": "/api/v1/jobs",
+      "requests": 94,
+      "failures": 0,
+      "average_ms": 857.5557334680583,
+      "p50_ms": 150,
+      "p95_ms": 6100,
+      "p99_ms": 6400,
+      "requests_per_second": 3.1331620109901204
+    },
+    {
+      "endpoint": "/api/v1/leaderboards",
+      "requests": 42,
+      "failures": 0,
+      "average_ms": 1562.631963285726,
+      "p50_ms": 460,
+      "p95_ms": 6100,
+      "p99_ms": 6900,
+      "requests_per_second": 1.39992345171899
+    },
+    {
+      "endpoint": "/api/v1/models/catalog",
+      "requests": 114,
+      "failures": 0,
+      "average_ms": 764.4090332896029,
+      "p50_ms": 270,
+      "p95_ms": 5000,
+      "p99_ms": 6000,
+      "requests_per_second": 3.7997922260944015
+    }
+  ],
+  "resources": [
+    {
+      "elapsed_seconds": 0.001,
+      "host_cpu_percent": 0.0,
+      "host_available_bytes": 5266923520,
+      "processes": {
+        "30647": {
+          "cpu_percent": 0.0,
+          "rss_bytes": 623755264,
+          "threads": 27
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 1.003,
+      "host_cpu_percent": 17.3,
+      "host_available_bytes": 5259292672,
+      "processes": {
+        "30647": {
+          "cpu_percent": 150.7,
+          "rss_bytes": 624410624,
+          "threads": 27
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 2.005,
+      "host_cpu_percent": 7.3,
+      "host_available_bytes": 5268611072,
+      "processes": {
+        "30647": {
+          "cpu_percent": 72.9,
+          "rss_bytes": 624467968,
+          "threads": 27
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 3.006,
+      "host_cpu_percent": 7.5,
+      "host_available_bytes": 5269430272,
+      "processes": {
+        "30647": {
+          "cpu_percent": 106.9,
+          "rss_bytes": 624476160,
+          "threads": 27
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 4.008,
+      "host_cpu_percent": 14.4,
+      "host_available_bytes": 5256839168,
+      "processes": {
+        "30647": {
+          "cpu_percent": 145.7,
+          "rss_bytes": 625057792,
+          "threads": 39
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 5.011,
+      "host_cpu_percent": 12.4,
+      "host_available_bytes": 5266145280,
+      "processes": {
+        "30647": {
+          "cpu_percent": 110.6,
+          "rss_bytes": 625266688,
+          "threads": 39
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 6.013,
+      "host_cpu_percent": 5.7,
+      "host_available_bytes": 5267001344,
+      "processes": {
+        "30647": {
+          "cpu_percent": 57.9,
+          "rss_bytes": 625303552,
+          "threads": 39
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 7.015,
+      "host_cpu_percent": 12.0,
+      "host_available_bytes": 5259427840,
+      "processes": {
+        "30647": {
+          "cpu_percent": 127.8,
+          "rss_bytes": 625373184,
+          "threads": 39
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 8.017,
+      "host_cpu_percent": 14.1,
+      "host_available_bytes": 5258764288,
+      "processes": {
+        "30647": {
+          "cpu_percent": 134.7,
+          "rss_bytes": 625516544,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 9.02,
+      "host_cpu_percent": 15.2,
+      "host_available_bytes": 5265768448,
+      "processes": {
+        "30647": {
+          "cpu_percent": 128.7,
+          "rss_bytes": 625631232,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 10.022,
+      "host_cpu_percent": 7.4,
+      "host_available_bytes": 5282365440,
+      "processes": {
+        "30647": {
+          "cpu_percent": 78.8,
+          "rss_bytes": 625680384,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 11.024,
+      "host_cpu_percent": 9.5,
+      "host_available_bytes": 5279850496,
+      "processes": {
+        "30647": {
+          "cpu_percent": 104.8,
+          "rss_bytes": 625692672,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 12.026,
+      "host_cpu_percent": 6.9,
+      "host_available_bytes": 5280542720,
+      "processes": {
+        "30647": {
+          "cpu_percent": 100.8,
+          "rss_bytes": 625692672,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 13.028,
+      "host_cpu_percent": 6.8,
+      "host_available_bytes": 5280694272,
+      "processes": {
+        "30647": {
+          "cpu_percent": 101.8,
+          "rss_bytes": 625692672,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 14.03,
+      "host_cpu_percent": 6.4,
+      "host_available_bytes": 5281746944,
+      "processes": {
+        "30647": {
+          "cpu_percent": 100.8,
+          "rss_bytes": 625692672,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 15.033,
+      "host_cpu_percent": 6.6,
+      "host_available_bytes": 5282545664,
+      "processes": {
+        "30647": {
+          "cpu_percent": 101.8,
+          "rss_bytes": 625692672,
+          "threads": 40
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 16.035,
+      "host_cpu_percent": 9.5,
+      "host_available_bytes": 5276733440,
+      "processes": {
+        "30647": {
+          "cpu_percent": 121.7,
+          "rss_bytes": 625872896,
+          "threads": 46
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 17.038,
+      "host_cpu_percent": 13.4,
+      "host_available_bytes": 5267578880,
+      "processes": {
+        "30647": {
+          "cpu_percent": 136.7,
+          "rss_bytes": 626315264,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 18.04,
+      "host_cpu_percent": 11.3,
+      "host_available_bytes": 5285498880,
+      "processes": {
+        "30647": {
+          "cpu_percent": 98.8,
+          "rss_bytes": 626438144,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 19.041,
+      "host_cpu_percent": 3.6,
+      "host_available_bytes": 5286690816,
+      "processes": {
+        "30647": {
+          "cpu_percent": 30.0,
+          "rss_bytes": 626446336,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 20.043,
+      "host_cpu_percent": 14.2,
+      "host_available_bytes": 5270409216,
+      "processes": {
+        "30647": {
+          "cpu_percent": 136.7,
+          "rss_bytes": 626569216,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 21.045,
+      "host_cpu_percent": 12.0,
+      "host_available_bytes": 5273800704,
+      "processes": {
+        "30647": {
+          "cpu_percent": 111.8,
+          "rss_bytes": 626614272,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 22.047,
+      "host_cpu_percent": 11.7,
+      "host_available_bytes": 5266124800,
+      "processes": {
+        "30647": {
+          "cpu_percent": 114.8,
+          "rss_bytes": 626765824,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 23.049,
+      "host_cpu_percent": 9.4,
+      "host_available_bytes": 5270847488,
+      "processes": {
+        "30647": {
+          "cpu_percent": 82.8,
+          "rss_bytes": 626778112,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 24.051,
+      "host_cpu_percent": 8.0,
+      "host_available_bytes": 5267869696,
+      "processes": {
+        "30647": {
+          "cpu_percent": 71.9,
+          "rss_bytes": 626794496,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 25.053,
+      "host_cpu_percent": 12.0,
+      "host_available_bytes": 5269377024,
+      "processes": {
+        "30647": {
+          "cpu_percent": 107.8,
+          "rss_bytes": 626892800,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 26.055,
+      "host_cpu_percent": 7.3,
+      "host_available_bytes": 5270564864,
+      "processes": {
+        "30647": {
+          "cpu_percent": 66.9,
+          "rss_bytes": 626913280,
+          "threads": 50
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 27.057,
+      "host_cpu_percent": 5.4,
+      "host_available_bytes": 5271371776,
+      "processes": {
+        "30647": {
+          "cpu_percent": 48.9,
+          "rss_bytes": 626819072,
+          "threads": 42
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 28.058,
+      "host_cpu_percent": 14.0,
+      "host_available_bytes": 5262794752,
+      "processes": {
+        "30647": {
+          "cpu_percent": 129.8,
+          "rss_bytes": 626364416,
+          "threads": 24
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 29.06,
+      "host_cpu_percent": 10.3,
+      "host_available_bytes": 5268582400,
+      "processes": {
+        "30647": {
+          "cpu_percent": 80.8,
+          "rss_bytes": 626421760,
+          "threads": 24
+        }
+      },
+      "active_users": 50
+    },
+    {
+      "elapsed_seconds": 30.002,
+      "host_cpu_percent": 8.1,
+      "host_available_bytes": 5269278720,
+      "processes": {
+        "30647": {
+          "cpu_percent": 80.7,
+          "rss_bytes": 626495488,
+          "threads": 24
+        }
+      },
+      "active_users": 50
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "worker_concurrency": 1,
+    "peak_concurrent_jobs": 1,
+    "warmups": 1,
+    "jobs": 8,
+    "completed": 8,
+    "worker_results_completed": 8,
+    "wall_seconds": 2.3670028450014797,
+    "jobs_per_second": 3.3798015988421843,
+    "attempts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "terminal_statuses": [
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "queue_latency": {
+      "average_ms": 1123.237,
+      "p50_ms": 982.534,
+      "p95_ms": 2019.8839999999998,
+      "p99_ms": 2019.8839999999998
+    },
+    "training_latency": {
+      "average_ms": 239.2175,
+      "p50_ms": 228.613,
+      "p95_ms": 346.657,
+      "p99_ms": 346.657
+    }
+  }
+]

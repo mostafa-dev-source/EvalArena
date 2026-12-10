@@ -2,6 +2,8 @@
 
 ## #069 Scalability and load testing
 
+Use the [scalability report](scalability_report.md) for verified results and the [study guide](scalability_study_guide.md) for the benchmark commands and interpretation. The original checkpoint evidence is in [reports/scalability](../reports/scalability/).
+
 The baseline stack has a CPU worker pool, one API process per local container, a polling dispatcher, PostgreSQL connection pools, and Redis priority queues. [Job configuration](../evalarena/jobs/config.py) defines worker concurrency, task time limits, heartbeat cadence, and the stale-attempt threshold. Existing concurrency controls include Redis prefetch limits, PostgreSQL row locks, and attempt fencing. Redis rate limits expensive API flows, and server-managed RAG indexing enforces input-size limits.
 
 Start with the [architecture](platform_architecture.md) and [metrics catalog](platform_monitoring.md). Measure representative classical and neural training alongside RAG and LLM work because they use different resources. The checkpoint load and PyTorch CPU threads, local Ollama, database pools, dispatcher polling, and epoch-by-epoch writes are likely bottleneck candidates. Use request histograms, running job counts, elapsed jobs, queue depth, and worker heartbeats to find the limiting component. Add hardware capacity and storage measurements in the environment you choose.

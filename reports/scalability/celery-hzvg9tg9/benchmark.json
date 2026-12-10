@@ -1,0 +1,128 @@
+[
+  {
+    "worker_concurrency": 1,
+    "peak_concurrent_jobs": 1,
+    "warmups": 1,
+    "jobs": 8,
+    "completed": 8,
+    "worker_results_completed": 8,
+    "wall_seconds": 2.115628307999941,
+    "jobs_per_second": 3.781382565996665,
+    "attempts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "terminal_statuses": [
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "queue_latency": {
+      "average_ms": 1040.172125,
+      "p50_ms": 911.75,
+      "p95_ms": 1893.351,
+      "p99_ms": 1893.351
+    },
+    "training_latency": {
+      "average_ms": 210.1695,
+      "p50_ms": 203.307,
+      "p95_ms": 224.3,
+      "p99_ms": 224.3
+    }
+  },
+  {
+    "worker_concurrency": 2,
+    "peak_concurrent_jobs": 2,
+    "warmups": 2,
+    "jobs": 8,
+    "completed": 8,
+    "worker_results_completed": 8,
+    "wall_seconds": 1.207224731999304,
+    "jobs_per_second": 6.626769472118976,
+    "attempts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "terminal_statuses": [
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "queue_latency": {
+      "average_ms": 552.724875,
+      "p50_ms": 431.564,
+      "p95_ms": 934.6410000000001,
+      "p99_ms": 934.6410000000001
+    },
+    "training_latency": {
+      "average_ms": 235.88725,
+      "p50_ms": 233.71800000000002,
+      "p95_ms": 246.74599999999998,
+      "p99_ms": 246.74599999999998
+    }
+  },
+  {
+    "worker_concurrency": 4,
+    "peak_concurrent_jobs": 4,
+    "warmups": 4,
+    "jobs": 8,
+    "completed": 8,
+    "worker_results_completed": 8,
+    "wall_seconds": 0.3876460789997509,
+    "jobs_per_second": 20.63738145022006,
+    "attempts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "terminal_statuses": [
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed",
+      "completed"
+    ],
+    "queue_latency": {
+      "average_ms": 152.675625,
+      "p50_ms": 91.313,
+      "p95_ms": 232.088,
+      "p99_ms": 232.088
+    },
+    "training_latency": {
+      "average_ms": 143.640375,
+      "p50_ms": 140.43,
+      "p95_ms": 155.479,
+      "p99_ms": 155.479
+    }
+  }
+]

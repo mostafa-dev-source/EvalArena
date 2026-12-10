@@ -1,0 +1,3 @@
+# Optional requirements for the isolated scalability benchmarks.
+-r requirements-runtime.txt
+locust==2.48.0

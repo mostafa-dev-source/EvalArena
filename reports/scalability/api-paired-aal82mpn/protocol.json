@@ -1,0 +1,16 @@
+{
+  "auth_preparation_seconds": 484.635,
+  "database": "evalarena_069_replica_test",
+  "duration_seconds": 30,
+  "spawn_rate": 20,
+  "api_urls": {
+    "baseline": "http://127.0.0.1:18000",
+    "optimized": "http://127.0.0.1:18001"
+  },
+  "stage_order": [
+    "baseline then optimized",
+    "optimized then baseline",
+    "baseline then optimized",
+    "optimized then baseline"
+  ]
+}

@@ -3,11 +3,11 @@
 from uuid import UUID
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from evalarena.agents.security import redact
 from evalarena.api.security_context import visible_to_principal
-from evalarena.database.models import Experiment, ModelVersion, DatasetVersion
+from evalarena.database.models import DatasetVersion, Experiment, ModelVersion
 
 
 class ExperimentQueryService:
@@ -52,8 +52,9 @@ class ExperimentQueryService:
         statement = (
             visible_to_principal(select(Experiment), Experiment).where(*filters)
             .options(
-                selectinload(Experiment.model_version).selectinload(ModelVersion.model),
-                selectinload(Experiment.dataset_version).selectinload(DatasetVersion.dataset),
+                # Join scalar relationships without multiplying rows in a paginated result.
+                joinedload(Experiment.model_version).joinedload(ModelVersion.model),
+                joinedload(Experiment.dataset_version).joinedload(DatasetVersion.dataset),
                 selectinload(Experiment.metrics), selectinload(Experiment.training_runs),
             )
             .order_by(Experiment.created_at.desc(), Experiment.id.desc()).offset(offset).limit(limit)

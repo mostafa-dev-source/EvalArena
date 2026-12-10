@@ -1,0 +1,514 @@
+{
+  "requested_users": 10,
+  "distinct_requesting_users": 10,
+  "min_active_users": 10,
+  "max_active_users": 10,
+  "steady_seconds": 60.001,
+  "ramp_seconds": 4.047,
+  "initialization_failures": 0,
+  "expired_users": 0,
+  "response_codes": {
+    "200": 285
+  },
+  "total": {
+    "endpoint": "Aggregated",
+    "requests": 285,
+    "failures": 0,
+    "average_ms": 81.2225368035159,
+    "p50_ms": 25,
+    "p95_ms": 100,
+    "p99_ms": 2100,
+    "requests_per_second": 4.749906738035376
+  },
+  "endpoints": [
+    {
+      "endpoint": "/api/v1/auth/me",
+      "requests": 18,
+      "failures": 0,
+      "average_ms": 126.24839916664617,
+      "p50_ms": 22,
+      "p95_ms": 1700,
+      "p99_ms": 1700,
+      "requests_per_second": 0.2999941097706553
+    },
+    {
+      "endpoint": "/api/v1/datasets",
+      "requests": 47,
+      "failures": 0,
+      "average_ms": 26.80053731918188,
+      "p50_ms": 24,
+      "p95_ms": 35,
+      "p99_ms": 96,
+      "requests_per_second": 0.7833179532900445
+    },
+    {
+      "endpoint": "/api/v1/experiments",
+      "requests": 64,
+      "failures": 0,
+      "average_ms": 120.15408735936717,
+      "p50_ms": 41,
+      "p95_ms": 330,
+      "p99_ms": 2166.2389140001324,
+      "requests_per_second": 1.0666457236289968
+    },
+    {
+      "endpoint": "/api/v1/jobs",
+      "requests": 56,
+      "failures": 0,
+      "average_ms": 47.545213642836515,
+      "p50_ms": 22,
+      "p95_ms": 67,
+      "p99_ms": 1000,
+      "requests_per_second": 0.9333150081753722
+    },
+    {
+      "endpoint": "/api/v1/leaderboards",
+      "requests": 27,
+      "failures": 0,
+      "average_ms": 229.5523820371441,
+      "p50_ms": 31,
+      "p95_ms": 1500,
+      "p99_ms": 2057.9140750005536,
+      "requests_per_second": 0.44999116465598304
+    },
+    {
+      "endpoint": "/api/v1/models/catalog",
+      "requests": 73,
+      "failures": 0,
+      "average_ms": 42.00025589040569,
+      "p50_ms": 22,
+      "p95_ms": 50,
+      "p99_ms": 1082.792268999583,
+      "requests_per_second": 1.2166427785143246
+    }
+  ],
+  "resources": [
+    {
+      "elapsed_seconds": 0.002,
+      "host_cpu_percent": 0.0,
+      "host_available_bytes": 6526230528,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 1.005,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6528520192,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 2.006,
+      "host_cpu_percent": 2.9,
+      "host_available_bytes": 6529429504,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 3.009,
+      "host_cpu_percent": 1.9,
+      "host_available_bytes": 6530535424,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 4.01,
+      "host_cpu_percent": 1.4,
+      "host_available_bytes": 6532464640,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 5.012,
+      "host_cpu_percent": 6.4,
+      "host_available_bytes": 6540353536,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 6.013,
+      "host_cpu_percent": 6.7,
+      "host_available_bytes": 6540533760,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 7.015,
+      "host_cpu_percent": 3.0,
+      "host_available_bytes": 6550081536,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 8.017,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6551293952,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 9.017,
+      "host_cpu_percent": 1.5,
+      "host_available_bytes": 6552449024,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 10.018,
+      "host_cpu_percent": 0.5,
+      "host_available_bytes": 6553137152,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 11.02,
+      "host_cpu_percent": 0.7,
+      "host_available_bytes": 6555045888,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 12.021,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6556061696,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 13.021,
+      "host_cpu_percent": 0.6,
+      "host_available_bytes": 6557908992,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 14.023,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6559965184,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 15.024,
+      "host_cpu_percent": 0.3,
+      "host_available_bytes": 6561759232,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 16.025,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6562680832,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 17.026,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6565212160,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 18.026,
+      "host_cpu_percent": 0.4,
+      "host_available_bytes": 6565801984,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 19.028,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6566404096,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 20.029,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6566469632,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 21.03,
+      "host_cpu_percent": 0.6,
+      "host_available_bytes": 6566936576,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 22.031,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6566313984,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 23.032,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6566313984,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 24.034,
+      "host_cpu_percent": 0.4,
+      "host_available_bytes": 6566211584,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 25.035,
+      "host_cpu_percent": 1.6,
+      "host_available_bytes": 6567673856,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 26.036,
+      "host_cpu_percent": 0.5,
+      "host_available_bytes": 6568370176,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 27.038,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6567301120,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 28.039,
+      "host_cpu_percent": 2.0,
+      "host_available_bytes": 6564614144,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 29.041,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6564614144,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 30.044,
+      "host_cpu_percent": 1.2,
+      "host_available_bytes": 6564814848,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 31.045,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6563565568,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 32.046,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6564536320,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 33.047,
+      "host_cpu_percent": 4.2,
+      "host_available_bytes": 6563831808,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 34.048,
+      "host_cpu_percent": 5.0,
+      "host_available_bytes": 6562263040,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 35.049,
+      "host_cpu_percent": 4.2,
+      "host_available_bytes": 6562287616,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 36.051,
+      "host_cpu_percent": 4.1,
+      "host_available_bytes": 6562357248,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 37.052,
+      "host_cpu_percent": 3.9,
+      "host_available_bytes": 6560059392,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 38.053,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6560505856,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 39.054,
+      "host_cpu_percent": 0.7,
+      "host_available_bytes": 6560931840,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 40.057,
+      "host_cpu_percent": 1.7,
+      "host_available_bytes": 6561771520,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 41.059,
+      "host_cpu_percent": 1.0,
+      "host_available_bytes": 6562283520,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 42.059,
+      "host_cpu_percent": 1.4,
+      "host_available_bytes": 6562430976,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 43.061,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6562439168,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 44.062,
+      "host_cpu_percent": 1.0,
+      "host_available_bytes": 6560821248,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 45.064,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6561239040,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 46.064,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6561599488,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 47.065,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6561918976,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 48.067,
+      "host_cpu_percent": 0.8,
+      "host_available_bytes": 6561939456,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 49.068,
+      "host_cpu_percent": 1.3,
+      "host_available_bytes": 6561882112,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 50.07,
+      "host_cpu_percent": 0.5,
+      "host_available_bytes": 6562254848,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 51.071,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6559752192,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 52.073,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6560260096,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 53.074,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6560260096,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 54.076,
+      "host_cpu_percent": 0.3,
+      "host_available_bytes": 6560264192,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 55.078,
+      "host_cpu_percent": 1.2,
+      "host_available_bytes": 6560731136,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 56.078,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6561144832,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 57.08,
+      "host_cpu_percent": 0.9,
+      "host_available_bytes": 6561144832,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 58.081,
+      "host_cpu_percent": 0.6,
+      "host_available_bytes": 6561509376,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 59.083,
+      "host_cpu_percent": 0.6,
+      "host_available_bytes": 6561509376,
+      "processes": {},
+      "active_users": 10
+    },
+    {
+      "elapsed_seconds": 60.003,
+      "host_cpu_percent": 1.1,
+      "host_available_bytes": 6561759232,
+      "processes": {},
+      "active_users": 10
+    }
+  ]
+}

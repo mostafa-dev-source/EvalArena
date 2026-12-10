@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "models": 20,
+    "model_versions": 60,
+    "datasets": 220,
+    "dataset_versions": 660,
+    "experiments": 2000,
+    "evaluation_metrics": 10000,
+    "jobs": 1000,
+    "users": 101
+  },
+  "total": 14061,
+  "active_engineers": 100,
+  "pgvector": "0.8.1",
+  "alembic": "4ac7618b9d12",
+  "issues": 0,
+  "examples": []
+}
