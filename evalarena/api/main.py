@@ -2,11 +2,16 @@
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from evalarena.api.routers import persistence
+from evalarena.api.routers import auth, jobs, monitoring, persistence, platform
+from evalarena.api.access import authorize_request
+from evalarena.api.security import AuthUnavailable, settings
 from evalarena.database.connection import DatabaseConfigurationError
+from evalarena.telemetry import RequestSizeLimit, observe_request
 from evalarena.api.routers import llm
 
 from evalarena.api.routers import (
@@ -75,8 +80,32 @@ app.include_router(database_router)
 
 
 app.include_router(persistence.router)
+app.include_router(jobs.router)
+app.include_router(auth.router)
+app.include_router(platform.router)
+app.include_router(monitoring.router)
+app.middleware("http")(authorize_request)
+app.add_middleware(RequestSizeLimit)
+app.middleware("http")(observe_request)
+app.add_middleware(
+    CORSMiddleware, allow_origins=settings().origins, allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-API-Key"],
+    expose_headers=["X-Request-ID", "Location"],
+)
 
 logger = logging.getLogger(__name__)
+
+
+@app.exception_handler(AuthUnavailable)
+async def authentication_unavailable(request: Request, error: AuthUnavailable) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": "Authentication service unavailable"})
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": [
+        {"loc": item["loc"], "type": item["type"], "msg": item["msg"]} for item in error.errors()
+    ]})
 
 
 @app.exception_handler(SQLAlchemyError)

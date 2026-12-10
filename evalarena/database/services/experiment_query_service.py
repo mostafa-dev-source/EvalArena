@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from evalarena.agents.security import redact
+from evalarena.api.security_context import visible_to_principal
 from evalarena.database.models import Experiment, ModelVersion, DatasetVersion
 
 
@@ -49,7 +50,7 @@ class ExperimentQueryService:
             (Experiment.evaluation_protocol, evaluation_protocol),
         ) if value is not None]
         statement = (
-            select(Experiment).where(*filters)
+            visible_to_principal(select(Experiment), Experiment).where(*filters)
             .options(
                 selectinload(Experiment.model_version).selectinload(ModelVersion.model),
                 selectinload(Experiment.dataset_version).selectinload(DatasetVersion.dataset),
@@ -57,5 +58,7 @@ class ExperimentQueryService:
             )
             .order_by(Experiment.created_at.desc(), Experiment.id.desc()).offset(offset).limit(limit)
         )
-        total = self.session.scalar(select(func.count()).select_from(Experiment).where(*filters))
+        total = self.session.scalar(visible_to_principal(
+            select(func.count()).select_from(Experiment), Experiment,
+        ).where(*filters))
         return {"total": total, "experiments": [self.serialize(record) for record in self.session.scalars(statement)]}

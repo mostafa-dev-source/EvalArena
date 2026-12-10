@@ -54,7 +54,7 @@ def train_neural_model(
 
     except (RuntimeError, OSError, ValueError):
 
-        logger.exception(
+        logger.warning(
             "Neural network training failed."
         )
 

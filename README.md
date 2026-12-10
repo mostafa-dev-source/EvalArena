@@ -95,3 +95,11 @@ python -m scripts.migrate_experiments --utc-offset 2 --verify-existing
 ```
 
 Use `POST /api/v1/train/classical`, `POST /api/v1/train/neural`, and `POST /api/v1/agent-runs` for persisted workflows. Run the API on loopback. The [database engineering report](documents/challenge_062_database_engineering.md) covers setup, the remaining API endpoints, isolated integration tests, verified backup restoration, and historical time zone verification.
+
+### Challenges #063–#068 — Platform engineering
+
+EvalArena now includes an authenticated dashboard for model and dataset discovery, training and evaluation, agent execution, experiment history, and monitoring. A PostgreSQL-backed dispatcher submits work to Redis and Celery. The worker reuses the existing CPU AI services, and the dashboard reads real measurements.
+
+Start with [developer setup](documents/developer_setup.md) for existing local services or [Docker and Compose](documents/containerization.md) for a container-based setup. Use the [dashboard guide](documents/platform_user_guide.md) and [API reference](documents/platform_api.md) to run a workload. The [architecture](documents/platform_architecture.md), [security](documents/platform_security.md), and [monitoring](documents/platform_monitoring.md) guides cover operations and tradeoffs.
+
+See the [engineering report](documents/production_engineering_report.md) and [implementation progress](documents/implementation_progress.md) for verification status. The [study guide](documents/production_study_guide.md) explains the six challenges using this repository. The [handover](documents/handover_069_070.md) covers the remaining owner-led scalability and deployment exercises.

@@ -1,0 +1,166 @@
+name: EvalArena engineering checks
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-quality.txt 'pydantic-settings>=2.2,<3' 'argon2-cffi>=23,<26' 'PyJWT>=2.10,<3' 'sqlalchemy>=2,<3'
+      - name: Lint, format and type check
+        run: |
+          ruff check --select E9,F63,F7,F82 evalarena scripts tests alembic
+          ruff check evalarena/jobs evalarena/api/access.py evalarena/api/security.py evalarena/api/security_context.py evalarena/api/routers/auth.py evalarena/api/routers/jobs.py evalarena/api/routers/platform.py evalarena/api/routers/monitoring.py evalarena/telemetry.py
+          ruff format --check evalarena/jobs evalarena/api/access.py evalarena/api/security.py evalarena/api/security_context.py evalarena/api/routers/auth.py evalarena/api/routers/jobs.py evalarena/api/routers/platform.py evalarena/api/routers/monitoring.py evalarena/telemetry.py
+          mypy evalarena/api/security_context.py evalarena/api/security.py
+          python -m compileall -q evalarena scripts tests alembic
+      - name: Scan Git history available to the runner
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --redact --no-banner
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  postgres-redis:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: evalarena_test
+          POSTGRES_DB: evalarena_ci_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: evalarena_test
+      DB_NAME: evalarena_ci_test
+      DB_PASSWORD: isolated-trust-fixture
+      EVALARENA_POSTGRES_TESTS: "1"
+      EVALARENA_SECURITY_TESTS: "1"
+      EVALARENA_CELERY_TESTS: "1"
+      EVALARENA_PREFORK_TESTS: "1"
+      HEARTBEAT_INTERVAL_SECONDS: "1"
+      STALE_AFTER_SECONDS: "5"
+      WORKER_CONCURRENCY: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install the CPU test environment
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.4,<3'
+          pip install -r requirements.txt -r requirements-runtime.txt -r requirements-quality.txt
+          pip check
+      - run: python -m alembic upgrade head && python -m alembic check
+      - name: Verify the worker and run the regression suite
+        run: |
+          python -m celery -A evalarena.jobs.celery_app:celery_app worker --pool=prefork --loglevel=WARNING > worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          python -m celery -A evalarena.jobs.celery_app:celery_app inspect ping --timeout=12
+          python -m pytest -q -rs
+      - name: Audit installed Python dependencies
+        run: pip-audit --local --skip-editable --strict
+
+  container-smoke:
+    runs-on: ubuntu-latest
+    needs: [python, frontend]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install 'httpx>=0.27,<1'
+      - name: Create disposable stack credentials
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from secrets import token_hex
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key in ("DB_PASSWORD", "POSTGRES_ADMIN_PASSWORD", "AUTH_SIGNING_KEY",
+                          "REDIS_PASSWORD", "GRAFANA_PASSWORD", "SMOKE_PASSWORD"):
+                  value = token_hex(32)
+                  print("::add-mask::" + value)
+                  env.write(f"{key}={value}\n")
+              env.write("SMOKE_EMAIL=smoke@evalarena.com\n")
+              env.write("EVALARENA_BASE_CHECKPOINT=./checkpoints/evalarena-gpt2\n")
+          PY
+          mkdir -p checkpoints/evalarena-gpt2
+      - name: Build and start the local stack
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose up --wait --wait-timeout 240
+          docker compose exec -T -e SMOKE_EMAIL -e SMOKE_PASSWORD api python -c 'import os; from evalarena.api.security import create_user; create_user(os.environ["SMOKE_EMAIL"], os.environ["SMOKE_PASSWORD"], "admin")'
+      - name: Verify training and persistence across restart
+        run: |
+          job_id="$(python -m scripts.compose_smoke)"
+          docker compose restart api worker
+          for attempt in $(seq 1 40); do
+            if docker compose exec -T api python -c 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/health/ready", timeout=2)' 2>/dev/null; then break; fi
+            sleep 2
+          done
+          python -m scripts.compose_smoke --job-id "$job_id"
+      - name: Prepare local deployment archives
+        run: |
+          mkdir -p dist
+          docker image save evalarena-backend:local evalarena-dashboard:local --output dist/evalarena-images.tar
+          sha256sum dist/evalarena-images.tar > dist/evalarena-images.sha256
+      - name: Check the dashboard in Chromium
+        env:
+          EVALARENA_DASHBOARD_URL: http://127.0.0.1:8080
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install chromium --with-deps
+          npm run test:e2e
+      - name: Stop disposable services
+        if: always()
+        run: docker compose down

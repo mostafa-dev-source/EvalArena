@@ -31,6 +31,7 @@ from evalarena.data.language_dataset import (
 from evalarena.api.schemas.llm import (
     FineTuningRequest,
 )
+from evalarena.training.advanced_trainer import TrainingProgressCallback
 
 
 class FineTuningService:
@@ -192,9 +193,11 @@ class FineTuningService:
 
                 shutil.rmtree(temporary_path)
 
-    def fine_tune(self, request: FineTuningRequest) -> dict:
+    def fine_tune(
+        self, request: FineTuningRequest, progress_callback: TrainingProgressCallback | None = None,
+    ) -> dict:
         if self.persistence is None:
-            return self._fine_tune(request)
+            return self._fine_tune(request, progress_callback=progress_callback)
         checksum = sha256(self.dataset_path.read_bytes()).hexdigest()
         specification = ExperimentSpecification(
             model_name="EvalArena-GPT2", model_version="fine-tuned-" + uuid4().hex,
@@ -203,9 +206,8 @@ class FineTuningService:
             framework="pytorch", experiment_type="llm_fine_tuning",
             evaluation_protocol=f"language-validation-20-seed-42-max-{request.max_length}",
         )
-        experiment_id = self.persistence.start(specification)
-        try:
-            report = self._fine_tune(request, experiment_id=experiment_id)
+        def train_and_measure(experiment_id: UUID) -> tuple[dict, ExperimentMeasurements]:
+            report = self._fine_tune(request, experiment_id=experiment_id, progress_callback=progress_callback)
             metrics = [
                 MetricMeasurement(name=name, value=report[stage][name], split=f"validation_{stage}")
                 for stage in ("before", "after") for name in ("loss", "perplexity")
@@ -215,7 +217,7 @@ class FineTuningService:
                 name="trainable_parameter_count", value=parameter_info["trainable_parameters"],
                 split="training", unit="parameters",
             ))
-            self.persistence.complete(experiment_id, ExperimentMeasurements(
+            return report, ExperimentMeasurements(
                 metrics=metrics, parameter_count=parameter_info.get("total_parameters"),
                 training=TrainingMeasurement(
                     training_seconds=report["training_time"], epochs_trained=report["epochs_trained"],
@@ -225,17 +227,16 @@ class FineTuningService:
                 details={"checkpoint_manifest": "training_report.json",
                          "training_examples": report["training_examples"],
                          "validation_examples": report["validation_examples"]},
-            ))
-        except Exception:
-            # A published filesystem checkpoint is retained for reconciliation if SQL fails.
-            self.persistence.fail(experiment_id)
-            raise
+            )
+
+        experiment_id, report = self.persistence.execute_with_id(specification, train_and_measure)
         return {**report, "experiment_id": experiment_id.hex}
 
     def _fine_tune(
         self,
         request: FineTuningRequest,
         *, experiment_id: UUID | None = None,
+        progress_callback: TrainingProgressCallback | None = None,
     ):
 
         with self.lock:
@@ -294,6 +295,7 @@ class FineTuningService:
                 learning_rate=request.learning_rate,
                 num_layers=request.num_layers,
                 seed=request.seed,
+                **({"progress_callback": progress_callback} if progress_callback else {}),
             )
 
             # Build the complete experiment report.

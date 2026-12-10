@@ -1,6 +1,7 @@
 # Tracks agent tool calls, failures and security decisions.
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -20,6 +21,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalarena.database.base import Base
+
+if TYPE_CHECKING:
+    from evalarena.database.models.agent_run import AgentRun
 
 
 class ToolExecution(Base):

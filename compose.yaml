@@ -1,0 +1,179 @@
+name: evalarena
+
+x-backend: &backend
+  image: evalarena-backend:local
+  build: .
+  init: true
+  environment: &backend-environment
+    DB_HOST: ${DB_HOST:-db}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_NAME: ${DB_NAME:-evalarena}
+    DB_USER: ${DB_USER:-evalarena_app}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Set AUTH_SIGNING_KEY}
+    AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+    AUTH_REGISTRATION_ENABLED: ${AUTH_REGISTRATION_ENABLED:-false}
+    AUTH_CORS_ORIGINS: ${AUTH_CORS_ORIGINS:-}
+    AUTH_REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD}@redis:6379/2
+    REDIS_BROKER_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD}@redis:6379/0
+    REDIS_RESULT_BACKEND: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD}@redis:6379/1
+    OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+    OTEL_EXPORTER_OTLP_TRACES_HEADERS: ${OTEL_EXPORTER_OTLP_TRACES_HEADERS:-}
+    TASK_TIME_LIMIT: ${TASK_TIME_LIMIT:-3600}
+    TASK_SOFT_TIME_LIMIT: ${TASK_SOFT_TIME_LIMIT:-3300}
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - type: bind
+      source: ${EVALARENA_BASE_CHECKPOINT:-./checkpoints/evalarena-gpt2}
+      target: /app/checkpoints/evalarena-gpt2
+      read_only: true
+    - fine-tuned:/app/checkpoints/fine_tuned
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-evalarena}
+      DB_USER: ${DB_USER:-evalarena_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./deploy/init-postgres.sh:/docker-entrypoint-initdb.d/01-evalarena.sh:ro
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      OTEL_SERVICE_NAME: evalarena-api
+    volumes:
+      - type: bind
+        source: ${EVALARENA_BASE_CHECKPOINT:-./checkpoints/evalarena-gpt2}
+        target: /app/checkpoints/evalarena-gpt2
+        read_only: true
+      - fine-tuned:/app/checkpoints/fine_tuned
+      - vectors:/app/vector_store
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    stop_grace_period: 45s
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      OTEL_SERVICE_NAME: evalarena-worker
+    command: ["python", "-m", "celery", "-A", "evalarena.jobs.celery_app:celery_app", "worker", "--pool=prefork", "--loglevel=INFO"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -m celery -A evalarena.jobs.celery_app:celery_app inspect ping -d celery@$$HOSTNAME --timeout=5"]
+      start_period: 35s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    stop_grace_period: ${WORKER_STOP_GRACE_PERIOD:-3650s}
+    restart: unless-stopped
+
+  dispatcher:
+    <<: *backend
+    command: ["python", "-m", "scripts.run_job_dispatcher"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    image: evalarena-dashboard:local
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    profiles: ["monitoring"]
+    volumes:
+      - ./deploy/monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alert-rules.yaml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus:/prometheus
+    depends_on:
+      api:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:12.4.2
+    profiles: ["monitoring"]
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres:
+  redis:
+  vectors:
+  fine-tuned:
+  prometheus:
+  grafana:

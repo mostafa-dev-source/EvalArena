@@ -1,6 +1,7 @@
 # Stores multi-agent execution history and evaluation results.
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -19,6 +20,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalarena.database.base import Base
+
+if TYPE_CHECKING:
+    from evalarena.database.models.experiment import Experiment
+    from evalarena.database.models.tool_execution import ToolExecution
 
 
 class AgentRun(Base):
@@ -59,6 +64,10 @@ class AgentRun(Base):
         ForeignKey("experiments.id", ondelete="RESTRICT"),
         nullable=True,
         index=True,
+    )
+
+    owner_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True,
     )
 
     agent_name: Mapped[str] = mapped_column(

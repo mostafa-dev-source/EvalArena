@@ -7,6 +7,7 @@ from uuid import UUID
 
 from evalarena.agents.planning import Plan
 from evalarena.agents.team import TeamResult, ToolAttempt
+from evalarena.api.security_context import owner_id
 from evalarena.database.connection import session_scope
 from evalarena.database.repositories import AgentRunRepository, ToolExecutionRepository
 from evalarena.database.services.experiment_service import TransactionFactory
@@ -30,18 +31,23 @@ class AgentPersistenceService:
     def __init__(self, transaction: TransactionFactory = session_scope):
         self.transaction = transaction
 
-    def run(self, engine: str, dataset: str, plan: Plan,
-            execute: Callable[[Callable[[ToolAttempt], None]], TeamResult]) -> tuple[UUID, TeamResult]:
+    def start(self, engine: str, dataset: str, plan: Plan) -> UUID:
         with self.transaction() as database_session:
             repository = AgentRunRepository(database_session)
             record = repository.create(
                 agent_name="EvalArena engineering team", engine=engine,
+                owner_id=owner_id(),
                 objective=f"Run the registered evaluation plan for {dataset}",
                 configuration={"dataset": dataset},
                 plan={"tasks": [task.model_dump(mode="json", exclude={"arguments"}) for task in plan.tasks]},
             )
             run_id = record.id
             repository.update_status(run_id, "running")
+            return run_id
+
+    def run(self, engine: str, dataset: str, plan: Plan,
+            execute: Callable[[Callable[[ToolAttempt], None]], TeamResult]) -> tuple[UUID, TeamResult]:
+        run_id = self.start(engine, dataset, plan)
         attempts: list[ToolAttempt] = []
         observer_lock = Lock()
 

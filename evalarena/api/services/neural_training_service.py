@@ -1,8 +1,11 @@
 # Trains CPU neural networks and persists validated experiment measurements.
 
+from collections.abc import Callable
 from pathlib import Path
 from threading import Lock
 from time import perf_counter
+from typing import Protocol
+from uuid import UUID
 
 from evalarena.models.neural_network import (
     IrisNeuralNetwork,
@@ -13,6 +16,7 @@ from evalarena.models.regularized_network import (
 )
 
 from evalarena.training.advanced_trainer import (
+    TrainingProgressCallback,
     prepare_advanced_data,
     train_advanced_model,
 )
@@ -31,8 +35,19 @@ from evalarena.api.schemas.training import (
 )
 from evalarena.api.services.iris_training_persistence import classification_metrics, iris_experiment
 from evalarena.database.services.experiment_service import (
-    ExperimentMeasurements, ExperimentPersistenceService, MetricMeasurement, TrainingMeasurement,
+    ExperimentMeasurements,
+    ExperimentSpecification,
+    MetricMeasurement,
+    TrainingMeasurement,
 )
+
+
+class NeuralExperimentPersistence(Protocol):
+    def execute(
+        self,
+        specification: ExperimentSpecification,
+        operation: Callable[[], tuple[NeuralTrainingResponse, ExperimentMeasurements]],
+    ) -> tuple[UUID, NeuralTrainingResponse]: ...
 
 
 class NeuralTrainingService:
@@ -41,7 +56,7 @@ class NeuralTrainingService:
         self,
         directory="experiments",
         *,
-        persistence: ExperimentPersistenceService | None = None,
+        persistence: NeuralExperimentPersistence | None = None,
     ):
 
         self.directory = directory
@@ -71,9 +86,10 @@ class NeuralTrainingService:
     def train(
         self,
         request: NeuralTrainingRequest,
+        progress_callback: TrainingProgressCallback | None = None,
     ) -> NeuralTrainingResponse:
         if self.persistence is None:
-            response = self._train(request)
+            response = self._train(request, progress_callback)
             experiment_path = save_experiment(
                 model_name=request.model_name, dataset_name=request.dataset,
                 accuracy=response.testing_accuracy, parameters=response.configuration,
@@ -90,8 +106,8 @@ class NeuralTrainingService:
             request.model_name, "pytorch", parameters, "iris-holdout-20-validation-25-seed-42",
         )
 
-        def train_and_measure():
-            response = self._train(request)
+        def train_and_measure() -> tuple[NeuralTrainingResponse, ExperimentMeasurements]:
+            response = self._train(request, progress_callback)
             metrics = classification_metrics(
                 response.training_accuracy, response.testing_accuracy, response.validation_accuracy,
             )
@@ -113,6 +129,7 @@ class NeuralTrainingService:
     def _train(
         self,
         request: NeuralTrainingRequest,
+        progress_callback: TrainingProgressCallback | None = None,
     ) -> NeuralTrainingResponse:
 
         with self.lock:
@@ -149,6 +166,7 @@ class NeuralTrainingService:
                 learning_rate=request.learning_rate,
                 patience=request.patience,
                 weight_decay=request.weight_decay,
+                progress_callback=progress_callback,
             )
 
             training_time = (

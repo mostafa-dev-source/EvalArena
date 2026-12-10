@@ -1,3 +1,4 @@
+from collections.abc import Callable
 
 import torch
 import torch.nn as nn
@@ -6,6 +7,9 @@ from sklearn.model_selection import train_test_split
 
 from evalarena.data.dataset import load_dataset
 from evalarena.training.early_stopping import EarlyStopping
+
+
+TrainingProgressCallback = Callable[[int, int], None]
 
 
 def prepare_advanced_data(validation_size=0.25, random_state=42):
@@ -43,6 +47,7 @@ def train_advanced_model(
     patience=20,
     min_delta=0.0001,
     weight_decay=0.0,
+    progress_callback: TrainingProgressCallback | None = None,
 ):
     if epochs <= 0:
         raise ValueError("epochs must be greater than zero")
@@ -101,6 +106,9 @@ def train_advanced_model(
             val_loss_value,
             model,
         )
+
+        if progress_callback is not None:
+            progress_callback(epoch + 1, epochs)
 
         if should_stop:
             history["stopped_early"] = True

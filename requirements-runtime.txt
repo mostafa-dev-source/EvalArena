@@ -1,0 +1,7 @@
+# Additional libraries imported by the complete API and worker runtime.
+-r requirements-database.txt
+-r requirements-agents.txt
+transformers>=5.0,<6
+sentence-transformers>=5.0,<7
+requests>=2.32,<3
+uvicorn>=0.34,<1

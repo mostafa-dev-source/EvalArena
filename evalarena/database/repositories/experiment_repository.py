@@ -6,6 +6,8 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from evalarena.api.security_context import visible_to_principal
+
 from evalarena.database.models import (
     Experiment,
     Model,
@@ -254,6 +256,7 @@ class ExperimentRepository(BaseRepository[Experiment]):
             )
         )
 
+        statement = visible_to_principal(statement, Experiment)
         if model_version_id is not None:
             statement = statement.where(Experiment.model_version_id == model_version_id)
         if unique_models:

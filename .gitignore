@@ -9,7 +9,6 @@ __pycache__/
 .venv/
 venv/
 env/
-
 # Pytest
 .pytest_cache
 .pytest-cache/
@@ -17,7 +16,6 @@ env/
 .hypothesis/
 .coverage
 htmlcov/
-
 # AI models and checkpoints
 checkpoints/
 *.pt
@@ -26,26 +24,32 @@ checkpoints/
 *.safetensors
 *.ckpt
 *.onnx
-
 # Vector databases
 vector_store/
 chroma_db/
 *.sqlite3
-
 # Generated files
 .cache/
 logs/
 outputs/
-
 # Secrets
 .env
 .env.*
 !.env.example
-
 # IDE
 .vscode/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 .idea/
-
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local development review files
+/*review.txt
+/migration_preview.sql
+/d jobs
+/udo dpkg --configure -a

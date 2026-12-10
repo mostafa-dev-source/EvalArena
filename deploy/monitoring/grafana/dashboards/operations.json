@@ -1,0 +1,59 @@
+{
+  "uid": "evalarena-operations",
+  "title": "EvalArena · Operations",
+  "schemaVersion": 41,
+  "timezone": "browser",
+  "editable": false,
+  "refresh": "30s",
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "title": "API requests per second", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (status) (rate(evalarena_http_requests_total[5m]))", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 2, "title": "API 95th percentile request time (seconds)", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(evalarena_http_request_duration_seconds_bucket[5m])))"}]
+    },
+    {
+      "id": 3, "title": "Workers, broker queue, and service connectivity", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "evalarena_worker_responses", "legendFormat": "Worker responses"},
+        {"refId": "B", "expr": "evalarena_broker_queue_depth", "legendFormat": "Queued broker messages"},
+        {"refId": "C", "expr": "evalarena_postgresql_up", "legendFormat": "PostgreSQL"},
+        {"refId": "D", "expr": "evalarena_redis_up", "legendFormat": "Redis"}
+      ]
+    },
+    {
+      "id": 4, "title": "Job outcomes", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (status) (evalarena_jobs)", "legendFormat": "{{status}}"},
+        {"refId": "B", "expr": "evalarena_job_retries", "legendFormat": "Retries"},
+        {"refId": "C", "expr": "evalarena_job_cancellations", "legendFormat": "Cancellations"}
+      ]
+    },
+    {
+      "id": 5, "title": "Mean measured workload duration (seconds)", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [{"refId": "A", "expr": "evalarena_workload_durations_seconds", "legendFormat": "{{workload}}"}]
+    },
+    {
+      "id": 6, "title": "API memory and CPU", "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "evalarena-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "evalarena_api_memory_bytes / 1024 / 1024", "legendFormat": "Resident memory (MiB)"},
+        {"refId": "B", "expr": "rate(evalarena_api_cpu_seconds[5m])", "legendFormat": "CPU cores used"}
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 # Tracks dataset versions for reproducible AI experiments.
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -18,6 +19,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalarena.database.base import Base
+
+if TYPE_CHECKING:
+    from evalarena.database.models.dataset import Dataset
 
 
 class DatasetVersion(Base):

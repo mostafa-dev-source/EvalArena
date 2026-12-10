@@ -37,7 +37,7 @@ def run_agents(
 
     except (RuntimeError, OSError, ValueError):
 
-        logger.exception("Agent execution failed.")
+        logger.warning("Agent execution failed")
 
         raise HTTPException(
             status_code=500,

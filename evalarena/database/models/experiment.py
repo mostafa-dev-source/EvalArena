@@ -54,6 +54,10 @@ class Experiment(Base):
         default=uuid4,
     )
 
+    owner_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True,
+    )
+
     name: Mapped[str] = mapped_column(
         String(200),
         nullable=False,

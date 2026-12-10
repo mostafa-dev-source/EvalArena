@@ -1,4 +1,6 @@
 
+from os import getenv
+
 import requests
 
 
@@ -7,7 +9,7 @@ class OllamaGenerator:
     def __init__(
         self,
         model_name="qwen2.5:1.5b",
-        base_url="http://localhost:11434",
+        base_url=None,
         timeout=180,
     ):
 
@@ -18,7 +20,7 @@ class OllamaGenerator:
             raise ValueError("Model name cannot be empty.")
 
         self.model_name = model_name
-        self.base_url = base_url.rstrip("/")
+        self.base_url = (base_url or getenv("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
         self.timeout = timeout
 
     def generate(self, prompt):
@@ -56,7 +58,7 @@ class OllamaGenerator:
         except requests.RequestException as error:
 
             raise RuntimeError(
-                f"Ollama request failed: {error}"
+                "Ollama request failed"
             ) from error
 
         # Read the generated response.

@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from os import getenv
 from time import perf_counter
 from typing import TypeVar
 
@@ -26,7 +27,7 @@ class LocalOllama:
         if client is None:
             from ollama import Client
 
-            client = Client(host="http://127.0.0.1:11434", timeout=timeout)
+            client = Client(host=getenv("OLLAMA_HOST", "http://127.0.0.1:11434"), timeout=timeout)
         self.client = client
         self.model = model
         self.usage: list[Generation] = []

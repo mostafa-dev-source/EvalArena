@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from sqlalchemy.orm import Session
 
 from evalarena.agents.security import redact
+from evalarena.api.security_context import can_read, owner_id
 from evalarena.database.connection import session_scope
 from evalarena.database.models import Dataset, DatasetVersion, Model, ModelVersion
 from evalarena.database.repositories import (
@@ -102,6 +103,8 @@ class ExperimentPersistenceService:
                     session, Dataset, ("name",), name=specification.dataset_name,
                     task_type=specification.experiment_type,
                 )
+                if not can_read(dataset, shared=True):
+                    raise ValueError("Dataset is unavailable")
                 dataset_version = register_catalog_record(
                     session, DatasetVersion, ("dataset_id", "version"), dataset_id=dataset.id,
                     version=specification.dataset_version, checksum=specification.dataset_checksum,
@@ -112,6 +115,7 @@ class ExperimentPersistenceService:
             repository = ExperimentRepository(session)
             experiment = repository.create(
                 name=specification.model_name,
+                owner_id=owner_id(),
                 model_version_id=model_version.id,
                 dataset_version_id=dataset_version.id if dataset_version else None,
                 experiment_type=specification.experiment_type,
@@ -147,13 +151,23 @@ class ExperimentPersistenceService:
         with self.transaction() as session:
             ExperimentRepository(session).update_status(experiment_id, "failed")
 
+    def cancel(self, experiment_id: UUID) -> None:
+        with self.transaction() as session:
+            ExperimentRepository(session).update_status(experiment_id, "cancelled")
+
     def execute(
         self, specification: ExperimentSpecification,
         operation: Callable[[], tuple[Result, ExperimentMeasurements]],
     ) -> tuple[UUID, Result]:
+        return self.execute_with_id(specification, lambda _: operation())
+
+    def execute_with_id(
+        self, specification: ExperimentSpecification,
+        operation: Callable[[UUID], tuple[Result, ExperimentMeasurements]],
+    ) -> tuple[UUID, Result]:
         experiment_id = self.start(specification)
         try:
-            result, measurements = operation()
+            result, measurements = operation(experiment_id)
             self.complete(experiment_id, measurements)
         except Exception:
             # A failed completion rolls back its metrics, training result, and status.

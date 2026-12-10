@@ -2,6 +2,7 @@
 import math
 
 from time import perf_counter
+from collections.abc import Callable
 
 import torch
 
@@ -150,6 +151,7 @@ class LanguageModelFineTuner:
         learning_rate=0.0001,
         num_layers=1,
         seed=42,
+        progress_callback: Callable[[int, int], None] | None = None,
     ):
 
         # Check training settings.
@@ -281,6 +283,8 @@ class LanguageModelFineTuner:
             history["validation_perplexity"].append(
                 validation["perplexity"]
             )
+            if progress_callback is not None:
+                progress_callback(epoch + 1, epochs)
 
             print(
                 f"Epoch {epoch + 1}/{epochs} | "

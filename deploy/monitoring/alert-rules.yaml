@@ -1,0 +1,31 @@
+groups:
+  - name: evalarena
+    rules:
+      - alert: EvalArenaApiScrapeUnavailable
+        expr: up{job="evalarena"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: EvalArena metrics endpoint is unreachable
+      - alert: EvalArenaDependencyUnavailable
+        expr: evalarena_postgresql_up == 0 or evalarena_redis_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: A required EvalArena data service is unavailable
+      - alert: EvalArenaQueueWithoutWorkers
+        expr: evalarena_worker_responses == 0 and evalarena_broker_queue_depth > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Work is queued and no Celery worker has responded
+      - alert: EvalArenaHighHttpErrorRatio
+        expr: sum(rate(evalarena_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(evalarena_http_requests_total[5m])), 0.001) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Over five percent of recent API responses are server errors

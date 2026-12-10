@@ -9,6 +9,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
 from evalarena.agents.security import redact
+from evalarena.api.security_context import visible_to_principal
 
 from evalarena.database.models import (
     AgentRun,
@@ -165,7 +166,7 @@ class AgentRunRepository(BaseRepository[AgentRun]):
         if offset < 0 or not 1 <= limit <= 1000:
             raise ValueError("Invalid pagination")
 
-        statement = select(AgentRun)
+        statement = visible_to_principal(select(AgentRun), AgentRun)
 
         if status is not None:
 
@@ -244,7 +245,7 @@ class AgentRunRepository(BaseRepository[AgentRun]):
         )
 
         result = dict(
-            self.session.execute(statement).mappings().one()
+            self.session.execute(visible_to_principal(statement, AgentRun)).mappings().one()
         )
 
         reviewed = result["reviewed_runs"]
@@ -443,6 +444,7 @@ class ToolExecutionRepository(BaseRepository[ToolExecution]):
             .label("p95_latency_ms"),
         )
 
+        statement = visible_to_principal(statement.join(AgentRun, AgentRun.id == ToolExecution.agent_run_id), AgentRun)
         if run_id is not None:
 
             statement = statement.where(

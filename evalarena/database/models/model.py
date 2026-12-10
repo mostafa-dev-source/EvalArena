@@ -1,12 +1,16 @@
 # Stores registered AI models in the database.
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import String, Text, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalarena.database.base import Base
+
+if TYPE_CHECKING:
+    from evalarena.database.models.model_version import ModelVersion
 
 
 
