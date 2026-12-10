@@ -2,6 +2,7 @@
 fastapi>=0.115,<1
 sqlalchemy>=2.0,<3
 psycopg[binary]>=3.2,<4
+pgvector>=0.5.1,<0.6
 alembic>=1.13,<2
 pydantic-settings>=2.2,<3
 httpx>=0.27,<1
@@ -9,6 +10,9 @@ httpx>=0.27,<1
 # Background jobs and CPU neural training for Challenge 063.
 celery[redis]>=5.5,<6
 torch>=2.4,<3
+# Use the patched PyPI releases for dependencies also available from the CPU index.
+filelock>=4.3.0
+setuptools>=84.1.0
 scikit-learn>=1.5,<2
 argon2-cffi>=23,<26
 PyJWT>=2.10,<3

@@ -17,7 +17,8 @@ flowchart LR
     AI --> PostgreSQL
     AI --> Checkpoints["Checkpoint storage"]
     AI --> Ollama["Local Ollama"]
-    API --> Chroma["Embedded Chroma"]
+    API --> Vectors["pgvector document embeddings"]
+    Vectors --- PostgreSQL
     Prometheus --> API
     Grafana --> Prometheus
 ```

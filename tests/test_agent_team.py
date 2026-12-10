@@ -1,12 +1,15 @@
+from uuid import uuid4
+
 import pytest
 
-from evalarena.agents.memory import ChromaMemory, Scope
+from evalarena.agents.memory import PgVectorMemory, Scope
 from evalarena.agents.planning import Operation, Plan, PlanExecutor, TaskSpec
 from evalarena.agents.security import SecurityGate
 from evalarena.agents.team import (
     AgentDirectory, Capability, ManagerAgent, ReviewerAgent, Specialist, engineering_plan, specialists,
 )
 from evalarena.agents.tool_schemas import EmptyArguments
+from evalarena.api.security_context import worker_owner
 from evalarena.experiments.experiment_tracker import save_experiment
 
 
@@ -27,22 +30,24 @@ def test_real_specialists_and_serialized_messages(tmp_path, monkeypatch, engine)
     assert [message.sequence for message in team.messages] == list(range(1, len(team.messages) + 1))
 
 
-def test_private_memory_and_shared_read_policy(tmp_path):
-    store = ChromaMemory(tmp_path, lambda texts: [[1.0, 2.0] for _ in texts], model="team-test")
+@pytest.mark.parametrize("engine", ["python", "langgraph"])
+def test_private_memory_and_shared_read_policy(vector_collection, engine):
+    store = PgVectorMemory(lambda texts: [[1.0, 2.0] for _ in texts], model="team-test", collection=vector_collection)
     directory = AgentDirectory()
     for role in ("evaluation", "security"):
         directory.register(Specialist(role, {
             role: Capability(EmptyArguments, lambda args, ctx: list(ctx.shared_evidence)),
         }))
     plan = Plan(tasks=[TaskSpec(id=role, operation=role) for role in ("evaluation", "security")])
-    try:
-        report = ManagerAgent(directory, store=store).run(plan, session="session", shared_evidence=("one",))
-        assert report.execution.results["evaluation"].value == ["one"]
-        assert report.execution.results["security"].value == []
+    with worker_owner(uuid4()):
+        report = ManagerAgent(directory, store=store).run(
+            plan, session="session", engine=engine, shared_evidence=("one",),
+        )
         assert len(store.records(Scope(session="session", agent="evaluation"))) == 1
         assert not store.records(Scope(session="other", agent="evaluation"))
-    finally:
-        store.close()
+    assert report.execution.results["evaluation"].value == ["one"]
+    assert report.execution.results["security"].value == []
+    assert not store.records(Scope(session="session", agent="evaluation"))
 
 
 def test_failed_specialist_and_conflicting_report_are_rejected():

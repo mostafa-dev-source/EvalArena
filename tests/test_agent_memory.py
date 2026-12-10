@@ -3,7 +3,7 @@ import json
 import pytest
 
 from evalarena.agents.memory import (
-    AgentMemory, ChromaMemory, MemoryAgent, MemoryPolicy, Scope, estimate_tokens, evaluate_memory,
+    AgentMemory, PgVectorMemory, MemoryAgent, MemoryPolicy, Scope, estimate_tokens, evaluate_memory,
 )
 from evalarena.experiments.experiment_tracker import save_experiment
 
@@ -14,11 +14,11 @@ def fake_embeddings(texts):
 
 
 @pytest.fixture
-def store(tmp_path):
-    return ChromaMemory(tmp_path / "chroma", fake_embeddings, model="test")
+def store(vector_collection):
+    return PgVectorMemory(fake_embeddings, model="test", collection=vector_collection)
 
 
-def test_scoped_retrieval_persistence_dedup_and_filters(store, tmp_path):
+def test_scoped_retrieval_persistence_dedup_and_filters(store, vector_collection):
     scope = Scope(session="first")
     memory = AgentMemory(scope, store)
     expected = memory.remember("experiment", "Iris accuracy 0.95", tags={"dataset": "Iris"})
@@ -26,18 +26,18 @@ def test_scoped_retrieval_persistence_dedup_and_filters(store, tmp_path):
     memory.remember("experiment", "Latency 20 ms", tags={"dataset": "Other"})
     for foreign in [Scope(session="second"), Scope(session="first", agent="reviewer")]:
         AgentMemory(foreign, store).remember("experiment", "Iris private")
-    reopened = ChromaMemory(tmp_path / "chroma", fake_embeddings, model="test")
+    reopened = PgVectorMemory(fake_embeddings, model="test", collection=vector_collection)
     actual = AgentMemory(scope, reopened)
     assert len(reopened.records(scope)) == 2
     assert [hit.record.id for hit in actual.retrieve("Iris", tags={"dataset": "Iris"})] == [expected]
     assert evaluate_memory(actual, {"Iris": [expected]}, k=1)["recall_at_k"] == 1
-    with pytest.raises(ValueError, match="incompatible"):
-        ChromaMemory(tmp_path / "chroma", fake_embeddings, model="other")
+    with pytest.raises(ValueError, match="model mismatch"):
+        PgVectorMemory(fake_embeddings, model="other", collection=vector_collection)
 
 
-def test_expiration_and_importance_retention(tmp_path):
+def test_expiration_and_importance_retention(vector_collection):
     now = [1000.0]
-    store = ChromaMemory(tmp_path, fake_embeddings, model="test", clock=lambda: now[0])
+    store = PgVectorMemory(fake_embeddings, model="test", collection=vector_collection, clock=lambda: now[0])
     scope = Scope(session="retention")
     memory = AgentMemory(scope, store, MemoryPolicy(ttl_seconds=10, max_records=1))
     keep = memory.remember("weakness", "Iris gap")
@@ -49,7 +49,7 @@ def test_expiration_and_importance_retention(tmp_path):
     assert len(store.records(scope)) == 1
 
 
-def test_summary_context_budget_and_snapshot(store, tmp_path):
+def test_summary_context_budget_and_snapshot(store, vector_collection):
     scope = Scope(session="snapshot")
     policy = MemoryPolicy(context_tokens=260, working_items=1)
     memory = AgentMemory(scope, store, policy)
@@ -60,7 +60,7 @@ def test_summary_context_budget_and_snapshot(store, tmp_path):
         memory.set_working("other", 1)
     summary = memory.summarize(lambda prompt: "Iris results were retrieved.", keep_recent=1)
     memory.remember("semantic", "Iris " * 200)
-    clone_store = ChromaMemory(tmp_path / "snapshot", fake_embeddings, model="test")
+    clone_store = PgVectorMemory(fake_embeddings, model="test", collection=f"{vector_collection}_snapshot")
     clone = AgentMemory(scope, clone_store, policy)
     clone.restore(memory.snapshot())
     assert json.loads(clone.snapshot())["working"] == {"task": {"stage": "review"}}

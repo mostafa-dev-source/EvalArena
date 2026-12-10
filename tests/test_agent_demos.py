@@ -40,7 +40,9 @@ class DemoModel:
     ("053", "retrieval"), ("054", "plan_source"), ("055", "review"), ("056", "reports"),
     ("057", "executed_latency_ms"), ("058", "protected"), ("059", "model_recovery"), ("060", "leaderboard"),
 ])
-def test_all_challenge_entry_points_accept_a_local_model_double(challenge, key, tmp_path):
+def test_all_challenge_entry_points_accept_a_local_model_double(challenge, key, tmp_path, request):
+    if challenge in {"053", "060"}:
+        request.getfixturevalue("vector_database")
     result = DEMOS[challenge](DemoModel(), tmp_path)
     assert key in result
     if challenge == "060":

@@ -1,0 +1,2 @@
+# Legacy migration only. Use in a separate local environment to read a quiesced copy.
+chromadb==1.5.9

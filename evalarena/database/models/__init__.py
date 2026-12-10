@@ -12,6 +12,7 @@ from evalarena.database.models.evaluation_metric import EvaluationMetric
 from evalarena.database.models.benchmark import Benchmark
 from evalarena.database.models.agent_run import AgentRun
 from evalarena.database.models.tool_execution import ToolExecution
+from evalarena.database.models.vector_store import AgentMemoryEmbedding, DocumentEmbedding, VectorCollection
 
 
 __all__ = [
@@ -30,4 +31,7 @@ __all__ = [
     "Benchmark",
     "AgentRun",
     "ToolExecution",
+    "AgentMemoryEmbedding",
+    "DocumentEmbedding",
+    "VectorCollection",
 ]

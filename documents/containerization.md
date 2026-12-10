@@ -20,11 +20,20 @@ docker compose --env-file .env.compose exec api python -m alembic check
 python -m scripts.compose_smoke
 ```
 
-The smoke script reads credentials from `SMOKE_EMAIL` and `SMOKE_PASSWORD`. It prints the UUID of a successful training job. Pass that UUID with `--job-id` after a normal `docker compose restart api worker` to verify that its records survived. `docker compose down` preserves named volumes. Keep volume deletion out of normal operation.
+The smoke script reads credentials from `SMOKE_EMAIL` and `SMOKE_PASSWORD`. It prints the UUID of a successful training job. Pass that UUID with `--job-id` after a normal `docker compose restart api worker` to verify that its records survived. The vector smoke writes through the backend release image and reads through a separate process after restart.
+
+```bash
+docker compose --env-file .env.compose exec -T api python -m scripts.compose_smoke --vectors seed
+docker compose --env-file .env.compose restart api worker
+docker compose --env-file .env.compose up --wait
+docker compose --env-file .env.compose exec -T worker python -m scripts.compose_smoke --vectors verify
+```
+
+`docker compose down` preserves named volumes. Keep volume deletion out of normal operation.
 
 ## Existing database and model assets
 
-To use the existing Windows PostgreSQL listener, set `DB_HOST=host.docker.internal`, `DB_PORT=5433`, and the existing database name, user, and password in `.env.compose`. Confirm connectivity and run a backup before upgrading existing data. Use an approved application role with schema migration permissions. Start only the services you want so no local database is initialized.
+To use an external PostgreSQL 18 listener, set `DB_HOST`, `DB_PORT`, and the approved database credentials in `.env.compose`. Confirm the backup and extension installation before upgrading existing data. The [vector migration guide](vector_migration.md) covers existing Compose volumes and the isolated rehearsal database. Use the following service selection for an external database.
 
 ```bash
 docker compose --env-file .env.compose build
@@ -33,6 +42,12 @@ docker compose --env-file .env.compose run --rm --no-deps migrate
 docker compose --env-file .env.compose up -d --no-deps api worker dispatcher frontend
 ```
 
-Point `OLLAMA_HOST` at the container-reachable Ollama address. Docker Desktop typically resolves `host.docker.internal`. The Ollama listener and host firewall must allow the intended container traffic. Keep it on a trusted interface. The base GPT-2 checkpoint is mounted read-only via `EVALARENA_BASE_CHECKPOINT`. Fine-tuned weights and the Chroma vector store use named volumes. An empty checkpoint directory allows the other workloads to run and leaves local fine-tuning unavailable.
+Point `OLLAMA_HOST` at the container-reachable Ollama address. Docker Desktop typically resolves `host.docker.internal`. The Ollama listener and host firewall must allow the intended container traffic. Keep it on a trusted interface. The base GPT-2 checkpoint is mounted read-only via `EVALARENA_BASE_CHECKPOINT`. Fine-tuned weights and the embedding model cache use named volumes. RAG vectors and durable memories use the PostgreSQL volume. An empty checkpoint directory allows the other workloads to run and leaves local fine-tuning unavailable.
 
-The portable Compose CLI parsed the complete configuration. An isolated Ubuntu WSL2 run also verified that a completed job and its linked metrics remained available after restarting the native API and prefork worker against the same PostgreSQL cluster. Docker image builds, full Compose startup, and container-volume restart persistence require a running Docker Engine.
+The API runs Hugging Face models in offline mode. To populate the default RAG embedding cache online once, run the existing encoder in a disposable API container before indexing documents. In an offline environment, transfer the approved model cache into that named volume instead.
+
+```bash
+docker compose --env-file .env.compose run --rm --no-deps \
+  -e HF_HUB_OFFLINE=0 -e TRANSFORMERS_OFFLINE=0 api \
+  python -c 'from evalarena.evaluation.semantic_evaluator import SemanticEvaluator; SemanticEvaluator().load()'
+```

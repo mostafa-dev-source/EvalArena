@@ -22,7 +22,7 @@ Challenges **#053–060** cover memory, planning, multi-agent coordination, eval
 ```mermaid
 flowchart LR
     Objective --> Manager
-    Experiments --> Memory["Scoped Chroma memory"]
+    Experiments --> Memory["Scoped pgvector memory"]
     Memory --> Manager
     Manager --> Plan["Validated DAG"]
     Plan --> Gate["Role and tool policies"]
@@ -69,7 +69,7 @@ evalarena/
   benchmarking/   Model and agent benchmarks, tool reliability
   evaluation/     Model, claim, and agent-trajectory evaluation
   experiments/    Experiment persistence and ranking
-  rag/            Document retrieval, Chroma and retrieval metrics
+  rag/            PostgreSQL document retrieval and retrieval metrics
 datasets/         Agent, security, and benchmark fixtures
 documents/        Challenge notes and architecture
 scripts/          Level 7 demos and benchmark CLI
@@ -83,7 +83,7 @@ See the [AI agent engineering and testing guide](documents/ai_agent_engineering_
 
 ### Challenge #062 — Production Database Engineering
 
-PostgreSQL stores structured results for the production training and agent endpoints. ChromaDB continues to handle vector retrieval, and model weights stay on disk. Use a local PostgreSQL 18 instance and supply `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` through the environment or the ignored `.env` file.
+PostgreSQL stores structured results for the production training and agent endpoints, along with RAG document embeddings and durable agent memory. Model weights stay on disk. Use PostgreSQL 18 with pgvector enabled and supply `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` through the environment or the ignored `.env` file. See the [vector migration guide](documents/vector_migration.md).
 
 ```bash
 python -m pip install -r requirements-database.txt

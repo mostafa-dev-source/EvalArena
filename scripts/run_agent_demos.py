@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -15,7 +16,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from evalarena.agents.local_llm import LocalOllama
-from evalarena.agents.memory import AgentMemory, ChromaMemory, MemoryAgent, Scope, evaluate_memory
+from evalarena.agents.memory import AgentMemory, PgVectorMemory, MemoryAgent, Scope, evaluate_memory
 from evalarena.agents.agent_tools import check_overfitting, recommend_optimization
 from evalarena.agents.model_work import measure_iris
 from evalarena.agents.planning import Budget, Operation, Plan, PlanExecutor, TaskSpec
@@ -38,22 +39,20 @@ class MemoryAnswer(BaseModel):
 
 
 def memory_demo(model: LocalOllama, workdir: Path) -> dict:
-    store = ChromaMemory(workdir / "memory", model.embed, model="embeddinggemma")
-    try:
-        memory = AgentMemory(Scope(session="memory-demo"), store)
-        memory.ingest_experiments()
-        ids = [record.id for record in store.records(memory.scope) if record.tags.get("dataset") == "Iris"]
-        if not ids:
-            raise RuntimeError("Run from the project root with existing tracked Iris experiments.")
-        objective = "Report the highest observed Iris accuracy you can cite in two sentences."
-        retrieval = evaluate_memory(memory, {objective: ids}, k=min(5, len(ids)))
-        agent = MemoryAgent(
-            lambda prompt: model.complete(prompt, schema=MemoryAnswer.model_json_schema()).text,
-            memory=memory, max_steps=2,
-        )
-        return {**agent.run(objective), "retrieval": retrieval}
-    finally:
-        store.close()
+    workspace = sha256(str(workdir.resolve()).encode()).hexdigest()[:24]
+    store = PgVectorMemory(model.embed, model="embeddinggemma", collection=f"agent-demo-{workspace}")
+    memory = AgentMemory(Scope(session="memory-demo"), store)
+    memory.ingest_experiments()
+    ids = [record.id for record in store.records(memory.scope) if record.tags.get("dataset") == "Iris"]
+    if not ids:
+        raise RuntimeError("Run from the project root with existing tracked Iris experiments.")
+    objective = "Report the highest observed Iris accuracy you can cite in two sentences."
+    retrieval = evaluate_memory(memory, {objective: ids}, k=min(5, len(ids)))
+    agent = MemoryAgent(
+        lambda prompt: model.complete(prompt, schema=MemoryAnswer.model_json_schema()).text,
+        memory=memory, max_steps=2,
+    )
+    return {**agent.run(objective), "retrieval": retrieval}
 
 
 class IrisSchedule(BaseModel):

@@ -13,6 +13,7 @@ from evalarena.experiments.experiment_tracker import save_experiment
 DATASET = Path("datasets/agent_benchmark.json")
 
 
+@pytest.mark.usefixtures("vector_database")
 def test_end_to_end_recovers_and_exports_measured_results(tmp_path):
     experiments = tmp_path / "experiments"
     save_experiment("Tree", "Iris", 0.95, {}, directory=experiments)

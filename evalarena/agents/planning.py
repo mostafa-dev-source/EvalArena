@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 import json
@@ -285,7 +286,8 @@ class PlanExecutor:
                         break
                     keys.add(key)
                     attempts += 1
-                    batch[task.id] = pool.submit(self._invoke, task, operation, arguments)
+                    # Parallel specialists inherit the authenticated caller's ownership.
+                    batch[task.id] = pool.submit(copy_context().run, self._invoke, task, operation, arguments)
                     if not operation.parallel_safe:
                         break
                 for future in batch.values():

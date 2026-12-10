@@ -33,7 +33,7 @@ x-backend: &backend
 
 services:
   db:
-    image: postgres:18
+    image: pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
@@ -83,7 +83,7 @@ services:
         target: /app/checkpoints/evalarena-gpt2
         read_only: true
       - fine-tuned:/app/checkpoints/fine_tuned
-      - vectors:/app/vector_store
+      - models:/app/model-cache
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -173,7 +173,7 @@ services:
 volumes:
   postgres:
   redis:
-  vectors:
   fine-tuned:
+  models:
   prometheus:
   grafana:

@@ -4,17 +4,19 @@ RUN python -m venv /opt/evalarena
 ENV PATH="/opt/evalarena/bin:${PATH}" PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements-runtime.txt requirements-database.txt requirements-agents.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3" \
+    pip install --upgrade "pip>=26.3,<27" \
+    && pip install --no-deps --report /opt/evalarena/torch-install.json \
+        --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3" \
     && pip install -r requirements-runtime.txt \
     && pip check
 
 FROM python:3.13-slim
 ENV PATH="/opt/evalarena/bin:${PATH}" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+    OMP_NUM_THREADS=2 HF_HOME=/app/model-cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 RUN apt-get update && apt-get install --yes --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 evalarena && useradd --uid 10001 --gid evalarena --create-home evalarena \
-    && mkdir -p /app/checkpoints/fine_tuned /app/vector_store /app/experiments \
+    && mkdir -p /app/checkpoints/fine_tuned /app/experiments /app/model-cache \
     && chown -R evalarena:evalarena /app
 WORKDIR /app
 COPY --from=wheels /opt/evalarena /opt/evalarena

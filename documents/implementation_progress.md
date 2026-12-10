@@ -2,15 +2,15 @@
 
 ## Current state
 
-The implementation pass through #068 and the technical audit are complete. The local stack was verified on Windows and the existing Ubuntu WSL2 distribution. Docker runtime verification, hosted CI, and dependency remediation remain outstanding. See the [engineering report](production_engineering_report.md) for the source inventory and actual results.
+The December 10 follow-up moved vectors into PostgreSQL and updated the strict Python audit and CI workflow. The [engineering report](production_engineering_report.md) records local verification and the remaining hosted gates.
 
 | Challenge | Implemented requirements | Pending requirements or verification |
 | --- | --- | --- |
 | #063 | Durable dispatcher and retry scheduling, persistent API, five real AI workloads, attempt fencing, heartbeat, cooperative cancellation, and interrupted execution recovery. Ubuntu prefork, both timeout limits, and the recovered retry passed. | Complete |
-| #064 | Sign-in and rotation, account administration, API keys, ownership, role enforcement, rate limits, audit records, and input limits | Resolve the open upstream ChromaDB findings for a production release |
+| #064 | Sign-in, account roles, access controls, Redis rate limits, audit records, and pgvector-backed persistence. The normal runtime manifests exclude ChromaDB. | See the follow-up audit evidence and release status in the engineering report. |
 | #065 | Dashboard wired to the secured API and verified through a real desktop and mobile browser workflow | Extend browser journey coverage as the supported workflow set expands |
 | #066 | CPU Compose stack, migration entry point, service health checks, external PostgreSQL and Ollama configuration, and smoke commands | Docker image and container runtime verification |
-| #067 | GitHub workflow and local quality checks, service integration, security scanning, and deployment archive preparation | Hosted runner execution and a clean dependency audit |
+| #067 | Updated GitHub workflow, pgvector service setup, runtime audit evidence, legacy export rehearsal, and vector persistence smoke checks | Owner-pushed revision and passing hosted workflow |
 | #068 | Live health and Prometheus metrics, stored trace context, structured logs, dashboard provisioning and alert rules. Native Ubuntu verified Prometheus, Grafana, and an external OTLP collector together. | Start the monitoring profile under Docker alongside the rest of the Compose stack |
 
 ## Decisions and test evidence
@@ -19,8 +19,8 @@ The job row is the durable outbox, and workers reuse the existing AI services. A
 
 ## Known limitations and blockers
 
-Ubuntu WSL2 is registered under the Windows user account. Neither environment has an available Docker Engine. The Python audit reports ChromaDB findings and the follow-up found no patched stable release. A local checkpoint can survive a failed SQL commit and require manual reconciliation. One Windows solo worker may miss a remote control ping while busy.
+Earlier work used Ubuntu WSL2 for prefork checks. The current follow-up uses isolated test services and a migration-only legacy environment. A local checkpoint can survive a failed SQL commit and require manual reconciliation. One Windows solo worker may miss a remote control ping while busy.
 
 ## Next actions
 
-Run the Compose smoke workflow on a machine with Docker Engine and execute the hosted GitHub workflow after the repository owner authorizes publication of the revision. Re-run the dependency audit after a verified upstream ChromaDB fix. The owner starts the remaining exercises from the [#069 and #070 handover](handover_069_070.md).
+Use the [engineering report](production_engineering_report.md#hosted-verification) to trigger and verify the hosted workflow. The owner starts the remaining exercises from the [#069 and #070 handover](handover_069_070.md).

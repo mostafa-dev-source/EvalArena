@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, ValidationError
 
 from evalarena.agents.agent_tools import check_overfitting, recommend_optimization
-from evalarena.agents.memory import AgentMemory, ChromaMemory, Scope
+from evalarena.agents.memory import AgentMemory, PgVectorMemory, Scope
 from evalarena.agents.model_work import measure_iris
 from evalarena.agents.planning import Budget, Execution, Object, Operation, Plan, PlanExecutor, TaskRejected, TaskSpec
 from evalarena.agents.security import PolicyError, SecurityGate, inspect_evidence, redact
@@ -150,7 +150,7 @@ class ManagerAgent:
     """Delegate registered capabilities and send the resulting evidence to a reviewer."""
 
     def __init__(self, directory: AgentDirectory, *, reviewer: ReviewerAgent | None = None,
-                 budget: Budget | None = None, store: ChromaMemory | None = None,
+                 budget: Budget | None = None, store: PgVectorMemory | None = None,
                  shared_readers: frozenset[Role] = frozenset({"evaluation", "optimization"})):
         self.directory = directory
         self.reviewer = reviewer or ReviewerAgent()

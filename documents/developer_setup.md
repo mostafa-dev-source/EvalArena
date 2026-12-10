@@ -1,8 +1,10 @@
 # Developer setup
 
-CI and the container image use Python 3.13. The Ubuntu verification used the existing Python 3.14.4 interpreter and CPU PyTorch installation. Use Node.js 22.16 or another compatible Node 22 release. Setup requires PostgreSQL 18, a local Redis broker, and a separate Redis logical database for authorization rate limits. Ollama and the local checkpoint are required only for the workloads that use them.
+CI and the container image use Python 3.13. Use Node.js 22.16 or another compatible Node 22 release. Setup requires PostgreSQL 18 with the `vector` extension enabled by a database administrator, a local Redis broker, and a separate Redis logical database for authorization rate limits. Ollama and the local checkpoint are required only for the workloads that use them. See [database setup and legacy migration](vector_migration.md).
 
 ```bash
+python -m pip install --no-deps --report torch-install.json \
+  --index-url https://download.pytorch.org/whl/cpu 'torch>=2.4,<3'
 python -m pip install -r requirements-runtime.txt -r requirements.txt -r requirements-quality.txt
 python -m pip check
 python -m alembic upgrade head
@@ -38,7 +40,7 @@ ruff check --select E9,F63,F7,F82 evalarena scripts tests alembic
 python -m pytest -q -rs
 ```
 
-Use a distinct database named `evalarena_*_test` on loopback for PostgreSQL tests and dedicated Redis databases for the integration run. Apply migrations and point the worker at that same isolated test database. The test suite uses an isolated Redis limiter and starts no public services.
+Use a distinct database named `evalarena_*_test` on a loopback port other than 5433 and dedicated Redis services for integration. Enable pgvector, apply migrations, and point the worker at the same isolated database. RAG and durable memory regression tests use real PostgreSQL when `EVALARENA_POSTGRES_TESTS=1`.
 
 ```bash
 python -m alembic upgrade head
@@ -53,7 +55,15 @@ The Linux timeout tests need one dedicated prefork child, PostgreSQL and Redis f
 
 ```bash
 EVALARENA_POSTGRES_TESTS=1 EVALARENA_CELERY_TESTS=1 EVALARENA_PREFORK_TESTS=1 \
-  python -m pytest -q tests/database/test_background_training_jobs.py tests/database/test_prefork_time_limits.py
+  python -m pytest -q tests/database/test_background_training_jobs.py tests/database/test_prefork_time_limits.py \
+  tests/database/test_vector_memory_concurrency.py
+```
+
+Use a fresh environment for dependency verification so that the installer captures the CPU wheel in its report and the inventory reflects the intended environment.
+
+```bash
+python -m scripts.audit_dependencies inventory --torch-report torch-install.json .cache/python-audit
+python -m scripts.audit_dependencies audit .cache/python-audit
 ```
 
 ```bash

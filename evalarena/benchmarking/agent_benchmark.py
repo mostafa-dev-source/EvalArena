@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from evalarena.agents.agent_tools import check_overfitting, recommend_optimization
 from evalarena.agents.local_llm import LocalOllama
-from evalarena.agents.memory import AgentMemory, ChromaMemory, Scope
+from evalarena.agents.memory import AgentMemory, PgVectorMemory, Scope
 from evalarena.agents.model_work import benchmark_iris_cache
 from evalarena.agents.planning import Budget, Operation, Plan, PlanExecutor, Planner, TaskRejected, TaskSpec
 from evalarena.agents.recovery import CheckpointStore, Recovery, RetryPolicy, run_checkpointed
@@ -379,24 +379,21 @@ def _run_scenario(scenario: Scenario, variant: Variant, model: LocalOllama | Non
 
     embedding = model.embed if model else local_embeddings
     embedding_name = "embeddinggemma" if model else "hashing-vectorizer-256"
-    store = ChromaMemory(root / run_id / "memory", embedding, model=embedding_name)
-    try:
-        memory = AgentMemory(Scope(session=run_id, agent="manager"), store)
-        memory.ingest_experiments(experiments)
-        relevant = [record.id for record in store.records(memory.scope)
-                    if record.kind == "experiment" and record.tags.get("dataset") == "Iris"]
-        recalled = [item["id"] for item in memory.context(case.objective) if "id" in item]
-        case = case.model_copy(update={"relevant_memory_ids": relevant or None})
-        if scenario.kind == "memory":
-            hit = bool(set(recalled) & set(relevant))
-            observed = Observation(status="completed" if hit else "failed", memory_ids=recalled,
-                                   answer=f"Retrieved {len(recalled)} Iris memory records." if hit else None)
-            return observed, {"embedding": embedding_name}, case
-        observed, details = run_engineering(scenario, variant, model, root, experiments, run_id, memory)
-        observed.memory_ids = recalled
-        return observed, {**details, "embedding": embedding_name}, case
-    finally:
-        store.close()
+    store = PgVectorMemory(embedding, model=embedding_name, collection=f"benchmark-{embedding_name}")
+    memory = AgentMemory(Scope(session=run_id, agent="manager"), store)
+    memory.ingest_experiments(experiments)
+    relevant = [record.id for record in store.records(memory.scope)
+                if record.kind == "experiment" and record.tags.get("dataset") == "Iris"]
+    recalled = [item["id"] for item in memory.context(case.objective) if "id" in item]
+    case = case.model_copy(update={"relevant_memory_ids": relevant or None})
+    if scenario.kind == "memory":
+        hit = bool(set(recalled) & set(relevant))
+        observed = Observation(status="completed" if hit else "failed", memory_ids=recalled,
+                               answer=f"Retrieved {len(recalled)} Iris memory records." if hit else None)
+        return observed, {"embedding": embedding_name}, case
+    observed, details = run_engineering(scenario, variant, model, root, experiments, run_id, memory)
+    observed.memory_ids = recalled
+    return observed, {**details, "embedding": embedding_name}, case
 
 
 def benchmark_agents(scenarios: Sequence[Scenario], variants: Sequence[Variant], *,

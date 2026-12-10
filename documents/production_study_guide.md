@@ -32,13 +32,15 @@ A Docker image packages an application and its dependencies. A container runs th
 
 Read [Dockerfile](../Dockerfile), [compose.yaml](../compose.yaml), and [Nginx configuration](../frontend/nginx.conf). If the app starts before the schema exists, inspect the migration service. If the worker cannot reach Ollama, test the host address from the worker's network. Use CPU wheels on hardware without CUDA and mount model checkpoints read-only where possible.
 
-**Interview question** Which data survives rebuilding the images? Persistent state in PostgreSQL, Redis, model artifact, and vector-store volumes survives. Application code and dependencies come from the rebuilt images.
+**Interview question** Which data survives rebuilding the images? PostgreSQL retains training records, RAG vectors, and durable agent memory. Redis data, checkpoints and the model cache have their own volumes. Application code and dependencies come from the rebuilt images.
 
 ## #067 CI/CD
 
 Continuous integration turns style, migration, test, and build checks into repeatable commands. GitHub Actions provides the runners and workflow triggers. A deployment-readiness pipeline can build, verify, and package images in CI. EvalArena leaves distribution and deployment to a later authorized step.
 
 Read [platform.yml](../.github/workflows/platform.yml) and [compose_smoke.py](../scripts/compose_smoke.py). Check a failing job's first command and reproduce it locally where possible. Database and browser tests need disposable credentials and separate test data. A dependency scanner can fail even when functional tests pass. Fix or explicitly assess the advisory before release.
+
+The PyTorch CPU wheel carries a local version suffix. CI verifies its installer evidence before using the public release identifier for advisory lookup. PostgreSQL smoke tests apply Alembic migrations with the application role after an administrator prepares pgvector. The RAG and agent suites compare results against exact cosine search and exercise process-safe writes. See the [vector migration guide](vector_migration.md) and [security report](platform_security.md).
 
 **Interview question** Why run against real PostgreSQL and Redis in CI? SQL constraints, transactions, broker delivery, and authentication rate limits depend on behavior that a mock cannot prove.
 

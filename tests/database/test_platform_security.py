@@ -7,12 +7,17 @@ from uuid import uuid4
 
 import pytest
 import jwt
+import torch
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from evalarena.api import security
+from evalarena.api.dependencies import get_rag_service
 from evalarena.api.main import app
+from evalarena.api.services.rag_service import RAGService
 from evalarena.database.models.auth import AuditEvent
+from evalarena.rag.pgvector_retriever import PgVectorRetriever
+from evalarena.rag.pipeline import RAGPipeline
 
 pytestmark = pytest.mark.postgresql
 
@@ -37,6 +42,42 @@ def identity(client, role="engineer"):
     response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert response.status_code == 200
     return user, {"Authorization": "Bearer " + response.json()["access_token"]}
+
+
+def test_real_rag_store_uses_shared_read_and_admin_index_policy(
+    authenticated_platform, vector_collection, tmp_path, monkeypatch,
+):
+    class Encoder:
+        model_name = "rag-api-fixture"
+
+        def is_loaded(self):
+            return True
+
+        def encode(self, texts):
+            return torch.tensor([[1.0, 0.0] for _ in texts])
+
+    class Generator:
+        def generate(self, prompt):
+            assert "Iris training evidence" in prompt
+            return "The knowledge base describes Iris training. [Source 1]"
+
+    (tmp_path / "evidence.txt").write_text("Iris training evidence", encoding="utf-8")
+    retriever = PgVectorRetriever(collection_name=vector_collection, encoder=Encoder())
+    service = RAGService(document_directory=tmp_path, pipeline=RAGPipeline(retriever, Generator()))
+    monkeypatch.setitem(app.dependency_overrides, get_rag_service, lambda: service)
+    client = authenticated_platform
+    _, engineer = identity(client)
+    _, admin = identity(client, "admin")
+    base = "/api/v1/rag"
+    assert client.get(f"{base}/info").status_code == 401
+    assert client.post(f"{base}/index", headers=engineer, json={}).status_code == 403
+    assert client.post(f"{base}/query", headers=engineer, json={"question": "Iris"}).status_code == 409
+    assert client.post(f"{base}/index", headers=admin, json={}).json()["total_chunks"] == 1
+    reply = client.post(f"{base}/query", headers=engineer, json={"question": "Iris"})
+    assert reply.status_code == 200
+    source, = reply.json()["sources"]
+    assert source["source"] == "evidence.txt"
+    assert source["score"] == pytest.approx(1)
 
 
 def test_credentials_rotation_revocation_and_api_keys(authenticated_platform, postgres_transaction):

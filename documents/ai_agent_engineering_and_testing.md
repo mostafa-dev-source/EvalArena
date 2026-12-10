@@ -2,7 +2,7 @@
 
 ## #053 Agent memory systems
 
-The agent keeps recent turns and task state in separate bounded in-memory stores. It writes experiments, summaries, evaluation evidence, weaknesses and episodes to Chroma. Both the session and agent identifiers constrain every query. The collection records the embedding model and rejects incompatible clients.
+The agent keeps recent turns and task state in separate bounded in-memory stores. It writes experiments, summaries, evaluation evidence, weaknesses and episodes to PostgreSQL with pgvector. Owner, session and agent identifiers constrain every query. The collection records the embedding model and dimension and rejects incompatible clients. See [vector migration](vector_migration.md) for the original embedded Chroma design and its migration.
 
 Use `AgentMemory.remember` to write evidence, `retrieve` to filter by kind and exact metadata, and `snapshot` and `restore` to move one scope. Retention expires old records and evicts lower-importance records first. Whitespace-normalized content and metadata determine the deduplication key. Retrieval reranks nearby vectors by similarity and importance. The token estimate budgets serialized memory with a conservative byte count and can be replaced with a model tokenizer.
 
@@ -13,7 +13,7 @@ python -m pytest tests/test_agent_memory.py
 python -m scripts.run_agent_demos 053
 ```
 
-The demo requires local Ollama and the `embeddinggemma` and `qwen2.5:3b` models. It prints retrieved memory IDs and measured retrieval metrics. Retrieval is approximate, context packing budgets the memory payload, and Chroma collections are local application stores. Production multi-process writers would require coordinated retention and a separately authenticated storage boundary.
+The demo requires a migrated PostgreSQL database, local Ollama, and the `embeddinggemma` and `qwen2.5:3b` models. It prints retrieved memory IDs and measured retrieval metrics. PostgreSQL calculates exact cosine similarity, and the memory layer reranks the semantic candidate window by importance. Context packing budgets the memory payload.
 
 The verified local run used `qwen2.5:1.5b` with `embeddinggemma`. Precision@5 was 1.00 and recall@5 was 0.455 across 11 relevant Iris records. The language model returned one final answer.
 
@@ -34,7 +34,7 @@ In the verified live run, `qwen2.5:1.5b` selected the overfitting-first schedule
 
 The manager delegates each registered capability to a single owner. Training fits an existing Iris estimator, evaluation ranks existing experiments and checks overfitting, optimization uses the existing latency recommender, and security exercises the Pydantic tool boundary. The reviewer cross-checks measurements and keeps incomparable or unavailable evidence visible. A numbered message log records delegation, results, errors and review.
 
-Each role gets a separate Chroma scope when memory is enabled. The manager decides which roles receive shared evidence. Pydantic validates inputs and JSON outputs before they are passed to the next task. Both Python and LangGraph use the same capability handlers and DAG budget. LangGraph supplies explicit delegation and review nodes. It runs locally and requires no hosted tracing.
+Each role gets a separate agent scope when memory is enabled. The manager decides which roles receive shared evidence. Pydantic validates inputs and JSON outputs before they are passed to the next task. Both Python and LangGraph use the same capability handlers and DAG budget. LangGraph supplies explicit delegation and review nodes. It runs locally and requires no hosted tracing.
 
 ```bash
 python -m pytest tests/test_agent_team.py

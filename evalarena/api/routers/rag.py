@@ -4,6 +4,7 @@ from fastapi import (
     Depends,
     HTTPException,
 )
+from sqlalchemy.exc import SQLAlchemyError
 
 from evalarena.api.dependencies import (
     get_rag_service,
@@ -35,7 +36,7 @@ def get_rag_info(
     try:
         return service.get_info()
 
-    except (RuntimeError, OSError, ValueError):
+    except (RuntimeError, OSError, ValueError, SQLAlchemyError):
 
         raise HTTPException(
             status_code=503,
@@ -59,7 +60,7 @@ def index_documents(
             detail="Invalid indexing configuration or documents.",
         )
 
-    except (RuntimeError, OSError):
+    except (RuntimeError, OSError, SQLAlchemyError):
 
         raise HTTPException(
             status_code=503,
@@ -93,7 +94,7 @@ def query_documents(
             detail="Invalid RAG query.",
         )
 
-    except (RuntimeError, OSError):
+    except (RuntimeError, OSError, SQLAlchemyError):
 
         raise HTTPException(
             status_code=503,

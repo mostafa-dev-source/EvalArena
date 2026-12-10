@@ -1,5 +1,72 @@
 # EvalArena engineering report for #063–#068
 
+## December 10, 2026 follow-up for #064 and #067
+
+EvalArena moved embedded Chroma persistence into PostgreSQL. Revision `4ac7618b9d12` adds versioned collection metadata, document embeddings, and private agent-memory records. The RAG API still serves a shared knowledge base with administrator-only indexing. Durable memory uses owner, session, and agent predicates, with transaction locks for concurrent expiration, deduplication and capacity enforcement. Exact cosine search is the baseline. The Windows application database on port 5433 was outside the rehearsal.
+
+The earlier ChromaDB 1.5.9 audit reported five findings across four advisories. The replacement production manifest removes the dependency. A dedicated export environment reads trusted legacy data from a scratch copy. The PyTorch audit now records the installed official CPU build and its provenance, looks up the matching public release, checks PyTorch advisories, and verifies coverage of every installed package. Review the [security report](platform_security.md) and [migration guide](vector_migration.md).
+
+### Verification results
+
+| Check | Command and result |
+| --- | --- |
+| Full Python regression | Ran `python -m pytest -q -rs` in WSL with PostgreSQL, Redis, Linux Celery prefork, security, and live Ollama enabled. **1,128 passed, 0 failed, 0 skipped** in 195.18 seconds. Two third-party `torchao` syntax warnings were reported. |
+| Focused migration and Linux worker tests | Ran the vector import, vector memory concurrency, prefork timeout, and audit test files. **16 passed, 0 failed, 0 skipped**. Two real Celery children wrote to concurrent memory scopes. Timeout recovery and actual neural training completed. |
+| Earlier Windows regression | **1,124 passed, 1 failed, 3 skipped**. Low available memory interrupted the real background training job. Three Linux-only prefork cases were skipped. The subsequent WSL run passed all four cases. |
+| Database schema | Ran `python -m alembic upgrade 7e2ef86938b1`, `python -m alembic upgrade head`, and `python -m alembic check` on the isolated Docker PostgreSQL 18 database with pgvector 1.0.0. The database-owner role was non-superuser. Fresh Alembic upgrade and drift checks also passed on isolated native PostgreSQL 18 with the preinstalled extension. |
+| Original RAG export | Ran `scripts.export_legacy_vectors` on a scratch copy of `vector_store`. Dry-run verified and rolled back three chunks. Committed import verified all three chunks, and a repeat reported three unchanged and zero new. The import also passed against the native test cluster. |
+| Legacy memory fixture | Created and exported an actual Chroma store with two RAG chunks and one memory record. Dry-run, commit, and idempotent repeat passed with verified IDs, cosine probes, scope and lifecycle. An actual user memory store has yet to be validated. |
+| Live AI models | Queried the imported RAG collection with the cached MiniLM encoder and local Qwen. The query retrieved one source at cosine 0.7631. An EmbeddingGemma-backed memory write, reopen, and query retrieved its original ID at cosine 0.7070. |
+| Python audit | Ran `python -m scripts.audit_dependencies audit` against the isolated WSL inventory. The initial scan flagged `filelock` 4.2.4 and `setuptools` 78.1.0. After upgrading to 4.4.2 and 84.2.1, PyPI covered **152 installed packages with zero findings**, and GitHub and PyTorch vendor checks reported zero applicable findings. The official SHA-256 and 12,567 installed Torch wheel files matched. The inventory preserved `2.15.0+cpu` and audited `2.15.0`. ChromaDB was absent from this environment. |
+| Frontend | Ran `npm ci`, `npm run lint`, `npm test`, `npm run build`, and `npm audit`. **Four unit tests passed**. ESLint, TypeScript, Vite and the npm audit all passed with zero npm vulnerabilities. |
+| Quality and secret scanning | Scoped Ruff lint and formatting, compilation, and mypy across eight modules passed. Gitleaks scanned seven local Git commits and found no leaks. |
+
+The live RAG request spent 0.923 seconds in application retrieval, including encoding, and 16.074 seconds in generation. These are single-run observations on three chunks.
+
+### Docker and release status
+
+The pinned PostgreSQL image was pulled and used for real migrations and retrieval. The application Docker build installed its Python dependencies and the frontend image build completed. Windows disk space ran down to about 190 MiB while Docker was exporting the backend image. Docker Desktop stopped responding, so final image export, Compose startup and restart, and the built-runtime audit remain release gates. The final workflow keeps those checks alongside the native and hosted results.
+
+| Challenge | Status for this revision |
+| --- | --- |
+| #064 Security | Remediation verified on the local WSL environment with full package coverage and zero findings. The final built-image audit remains pending. |
+| #067 CI/CD | Updated workflow and local equivalents exercised. The owner-pushed revision and passing hosted workflow remain pending. |
+| #069 and #070 | Owner-led work. |
+
+The conservative verified total is **65 of 70 challenges (92.9%)**. This uses the historical baseline through #062 plus #063, #065, and #068. The updated container stack (#066), image-level security gate (#064), and hosted workflow (#067) stay open in this count.
+
+### Source inventory for the follow-up
+
+| Area | Files |
+| --- | --- |
+| New schema and storage | `alembic/versions/4ac7618b9d12_add_vector_storage.py`, `evalarena/database/models/vector_store.py`, `evalarena/database/repositories/vector_repository.py`, `evalarena/database/migration/vector_importer.py`, `evalarena/rag/pgvector_retriever.py` |
+| Updated application | `evalarena/database/models/__init__.py`, `evalarena/agents/memory.py`, `evalarena/agents/planning.py`, `evalarena/agents/team.py`, `evalarena/api/routers/rag.py`, `evalarena/api/services/rag_service.py`, `evalarena/benchmarking/agent_benchmark.py` |
+| New commands and dependency manifests | `scripts/audit_dependencies.py`, `scripts/export_legacy_vectors.py`, `scripts/import_legacy_vectors.py`, `scripts/run_pgvector_rag.py`, `requirements-legacy-vector-export.txt` |
+| Updated commands and dependency manifests | `scripts/compose_smoke.py`, `scripts/run_agent_demos.py`, `scripts/run_chroma_rag.py`, `requirements-agents.txt`, `requirements-database.txt` |
+| Docker and workflow | `Dockerfile`, `compose.yaml`, `deploy/init-postgres.sh`, `.github/workflows/platform.yml` |
+| New or migrated tests | `tests/test_pgvector_retriever.py`, `tests/test_dependency_audit.py`, `tests/database/test_vector_import.py`, `tests/database/test_vector_memory_concurrency.py`, `tests/fixtures/create_legacy_vector_fixture.py` |
+| Updated tests | `tests/conftest.py`, `tests/database/test_platform_security.py`, `tests/test_agent_benchmark.py`, `tests/test_agent_demos.py`, `tests/test_agent_memory.py`, `tests/test_agent_team.py` |
+| Removed or replaced | `evalarena/rag/chroma_retriever.py` was replaced by the PostgreSQL retriever. `tests/test_chroma_retriever.py` was migrated to `tests/test_pgvector_retriever.py` with the retrieval assertions retained. |
+| Documentation | `README.md`, `documents/ai_agent_engineering_and_testing.md`, `documents/containerization.md`, `documents/developer_setup.md`, `documents/handover_069_070.md`, `documents/implementation_progress.md`, `documents/platform_architecture.md`, `documents/platform_security.md`, `documents/production_engineering_report.md`, `documents/production_study_guide.md`, `documents/vector_migration.md` |
+
+### Hosted verification
+
+The working changes require an owner-pushed revision before GitHub Actions can exercise them. Review the diff, then run the following from the repository root. This creates a topic branch and triggers the existing push workflow.
+
+```bash
+git status --short
+git diff
+git switch -c vector-storage-ci
+git add -A
+git -c core.whitespace=cr-at-eol diff --cached --check
+git commit -m "Migrate vector storage to pgvector and verify dependency audits"
+git push -u origin vector-storage-ci
+```
+
+Open the [EvalArena GitHub Actions workflow](https://github.com/mostafa-dev-source/EvalArena/actions/workflows/platform.yml) and check all jobs and the two Python audit artifacts. Hosted CI verification ends at passing build, test and audit gates. The owner-led [#069 and #070 handover](handover_069_070.md) covers later work.
+
+## December 9, 2026 historical baseline
+
 **Verification date** December 9, 2026.
 
 ## Executive summary

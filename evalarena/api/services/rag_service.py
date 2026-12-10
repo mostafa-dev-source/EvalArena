@@ -3,7 +3,7 @@ from pathlib import Path
 from threading import Lock
 
 from evalarena.rag.pipeline import RAGPipeline
-from evalarena.rag.chroma_retriever import ChromaRetriever
+from evalarena.rag.pgvector_retriever import DEFAULT_COLLECTION, PgVectorRetriever
 from evalarena.rag.generator import OllamaGenerator
 
 from evalarena.api.schemas.rag import (
@@ -22,7 +22,7 @@ class RAGService:
     def __init__(
         self,
         document_directory="documents",
-        persist_directory="vector_store",
+        collection_name=DEFAULT_COLLECTION,
         model_name="qwen2.5:3b",
         pipeline=None,
     ):
@@ -31,7 +31,7 @@ class RAGService:
             document_directory
         )
 
-        self.persist_directory = persist_directory
+        self.collection_name = collection_name
         self.model_name = model_name
 
         self.pipeline = pipeline
@@ -43,8 +43,8 @@ class RAGService:
         # Reuse the pipeline after initialization.
         if self.pipeline is None:
 
-            retriever = ChromaRetriever(
-                persist_directory=self.persist_directory
+            retriever = PgVectorRetriever(
+                collection_name=self.collection_name
             )
 
             generator = OllamaGenerator(
