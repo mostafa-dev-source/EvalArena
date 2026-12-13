@@ -53,3 +53,8 @@ Thumbs.db
 /migration_preview.sql
 /d jobs
 /udo dpkg --configure -a
+
+# Generated scalability logs
+reports/scalability/**/*.log
+reports/scalability/**/*_exceptions.csv
+reports/scalability/**/*_failures.csv
