@@ -171,3 +171,12 @@ textarea{resize:vertical}
         max-width: 100%;
     }
 }
+
+
+/* Contain positioned accessibility elements inside scrollable tables. */
+.table-wrap {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
