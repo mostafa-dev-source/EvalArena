@@ -127,7 +127,11 @@ def evaluate_rag(task, job_id: str) -> dict[str, str]:
         request = RAGEvaluationRequest.model_validate(job.configuration).model_copy(
             update={"persist": True}
         )
-        service = RAGEvaluationService(persistence=JobExperimentPersistence(job.id, job.attempt_count))
+        service = RAGEvaluationService(
+            persistence=JobExperimentPersistence(job.id, job.attempt_count),
+            background=True,
+            progress=_reporter.report,
+        )
         service.evaluate(request)
 
     return deliver(job_id, "rag_evaluation", task.request.id, evaluate)

@@ -10,7 +10,6 @@ from pydantic import (
 
 
 class RAGQueryRequest(BaseModel):
-
     model_config = ConfigDict(
         extra="forbid",
         strict=True,
@@ -45,7 +44,6 @@ class RAGQueryRequest(BaseModel):
 
 
 class RAGSource(BaseModel):
-
     reference: str
     id: str
     source: str
@@ -53,6 +51,11 @@ class RAGSource(BaseModel):
 
 
 class RAGQueryResponse(BaseModel):
+    citation_status: Literal["not_applicable", "missing", "invalid", "present_unverified"] | None = None
+    cited_sources: list[int] = Field(default_factory=list)
+    omitted_for_budget: int = Field(default=0, ge=0)
+    quarantined_count: int = Field(default=0, ge=0)
+    retrieved_count: int | None = Field(default=None, ge=0)
 
     question: str
     answer: str
@@ -70,7 +73,6 @@ class RAGQueryResponse(BaseModel):
 
 
 class RAGIndexRequest(BaseModel):
-
     model_config = ConfigDict(
         extra="forbid",
         strict=True,
@@ -87,8 +89,6 @@ class RAGIndexRequest(BaseModel):
         ge=0,
         le=100,
     )
-
-
 
 
 class RAGEvaluationRequest(BaseModel):
@@ -135,16 +135,24 @@ class RAGEvaluationRequest(BaseModel):
 
 
 class RAGEvaluationResponse(BaseModel):
+    scoring_protocol: Literal["legacy-guarded-v1", "full-v2", "selective-v2", "nli-v3", "adaptive-v3"] = "legacy-guarded-v1"
+    evaluation_state: Literal["evaluated", "unavailable", "failed"] = "evaluated"
+    reference_accuracy: float | None = Field(default=None, ge=0, le=1)
+    completeness: float | None = Field(default=None, ge=0, le=1)
+    uncertain: bool = True
+    claim_statuses: list[Literal["Supported", "Contradicted", "Unverified", "Disagreement"]] = Field(
+        default_factory=list
+    )
 
     exact_match: float = Field(ge=0, le=1)
 
     token_f1: float = Field(ge=0, le=1)
 
-    correctness: float = Field(ge=0, le=1)
+    correctness: float | None = Field(default=None, ge=0, le=1)
 
-    faithfulness: float = Field(ge=0, le=1)
+    faithfulness: float | None = Field(default=None, ge=0, le=1)
 
-    relevance: float = Field(ge=0, le=1)
+    relevance: float | None = Field(default=None, ge=0, le=1)
 
     evaluation_latency_ms: float = Field(ge=0)
 

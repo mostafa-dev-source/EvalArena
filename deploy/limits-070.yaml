@@ -1,0 +1,10 @@
+services:
+  db: {mem_limit: 512m, cpus: 0.50}
+  redis: {mem_limit: 192m, cpus: 0.25}
+  migrate: {mem_limit: 512m, cpus: 0.75}
+  api: {mem_limit: 2048m, cpus: 1.25}
+  worker: {mem_limit: 3072m, cpus: 1.50}
+  dispatcher: {mem_limit: 256m, cpus: 0.25}
+  frontend: {mem_limit: 96m, cpus: 0.25}
+  prometheus: {mem_limit: 384m, cpus: 0.25}
+  grafana: {mem_limit: 384m, cpus: 0.25}

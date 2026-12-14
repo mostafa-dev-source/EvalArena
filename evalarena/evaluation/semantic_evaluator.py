@@ -1,9 +1,8 @@
-
 import math
+from os import getenv
 
 import torch
 import torch.nn.functional as F
-
 from sentence_transformers import SentenceTransformer
 
 from evalarena.evaluation.llm_evaluator import (
@@ -12,7 +11,6 @@ from evalarena.evaluation.llm_evaluator import (
 
 
 class SemanticEvaluator:
-
     def __init__(
         self,
         model_name="sentence-transformers/all-MiniLM-L6-v2",
@@ -34,11 +32,19 @@ class SemanticEvaluator:
         self.lexical_evaluator = LLMResponseEvaluator()
 
     def load(self):
+        if self.is_loaded():
+            return self
+        revision = (
+            getenv("EMBEDDING_REVISION")
+            if self.model_name == "sentence-transformers/all-MiniLM-L6-v2"
+            else None
+        )
 
         # Load the pretrained embedding model.
         self.model = SentenceTransformer(
             self.model_name,
             device=self.device,
+            revision=revision or None,
         )
 
         self.model.eval()
@@ -82,9 +88,9 @@ class SemanticEvaluator:
         for text in texts:
             self._validate_text(text)
 
+        assert self.model is not None
         # Convert sentences into normalized embeddings.
         with torch.inference_mode():
-
             embeddings = self.model.encode(
                 list(texts),
                 convert_to_tensor=True,
@@ -140,9 +146,7 @@ class SemanticEvaluator:
             dim=0,
         )
 
-        return float(
-            similarity.clamp(-1.0, 1.0).item()
-        )
+        return float(similarity.clamp(-1.0, 1.0).item())
 
     def similarity(self, prediction, reference):
 
@@ -158,9 +162,7 @@ class SemanticEvaluator:
             return 0.0
 
         # Encode both sentences together.
-        embeddings = self.encode(
-            [prediction, reference]
-        )
+        embeddings = self.encode([prediction, reference])
 
         return self.cosine_similarity(
             embeddings[0],
@@ -182,9 +184,7 @@ class SemanticEvaluator:
             raise ValueError("Invalid semantic weight.")
 
         if not 0 <= semantic_weight <= 1:
-            raise ValueError(
-                "Semantic weight must be between 0 and 1."
-            )
+            raise ValueError("Semantic weight must be between 0 and 1.")
 
         # Calculate lexical evaluation scores.
         lexical = self.lexical_evaluator.evaluate(
@@ -207,10 +207,7 @@ class SemanticEvaluator:
         lexical_weight = 1.0 - semantic_weight
 
         # Combine semantic and lexical scores.
-        combined_score = (
-            semantic_score * semantic_weight
-            + lexical_score * lexical_weight
-        )
+        combined_score = semantic_score * semantic_weight + lexical_score * lexical_weight
 
         # Assign a similarity rating.
         if combined_score >= 0.8:
@@ -254,7 +251,6 @@ class SemanticEvaluator:
 
         # Evaluate every answer.
         for example in examples:
-
             if not isinstance(example, dict):
                 raise ValueError("Invalid example.")
 
@@ -282,24 +278,16 @@ class SemanticEvaluator:
         ]
 
         averages = {
-            metric: sum(
-                result[metric]
-                for result in results
-            ) / len(results)
-
-            for metric in metrics
+            metric: sum(result[metric] for result in results) / len(results) for metric in metrics
         }
 
         # Count similarity ratings.
-        ratings = {}
+        ratings: dict[str, int] = {}
 
         for result in results:
-
             rating = result["rating"]
 
-            ratings[rating] = (
-                ratings.get(rating, 0) + 1
-            )
+            ratings[rating] = ratings.get(rating, 0) + 1
 
         return {
             "model": self.model_name,
@@ -313,17 +301,13 @@ class SemanticEvaluator:
 
         self._check_loaded()
 
+        assert self.model is not None
         # Count model parameters.
-        parameters = sum(
-            parameter.numel()
-            for parameter in self.model.parameters()
-        )
+        parameters = sum(parameter.numel() for parameter in self.model.parameters())
 
         return {
             "model_name": self.model_name,
-            "embedding_dimension": (
-                self.model.get_sentence_embedding_dimension()
-            ),
+            "embedding_dimension": (self.model.get_sentence_embedding_dimension()),
             "parameters": parameters,
             "device": str(self.device),
         }

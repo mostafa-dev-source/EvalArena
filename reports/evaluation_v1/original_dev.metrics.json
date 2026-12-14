@@ -1,0 +1,100 @@
+{
+  "split": "dev",
+  "commit": "567d89b",
+  "ollama": "qwen2.5:3b",
+  "extraction": {
+    "gold": 30,
+    "predicted": 24,
+    "matched": 23,
+    "precision": 0.9583333333333334,
+    "recall": 0.7666666666666667,
+    "f1": 0.8518518518518519,
+    "complete_answer_rate": 0.7307692307692307,
+    "missing_rate": 0.23333333333333334,
+    "duplicate_rate": 0.0,
+    "negation": {
+      "n": 2,
+      "rate": 0.5
+    },
+    "numeric": {
+      "n": 7,
+      "rate": 0.7142857142857143
+    },
+    "pronoun": {
+      "n": 2,
+      "rate": 0.5
+    }
+  },
+  "classification": {
+    "n": 30,
+    "accuracy": 0.7,
+    "accuracy_ci95": [
+      0.5212387898833981,
+      0.8333543735604106
+    ],
+    "macro_f1": 0.6673881673881674,
+    "classes": {
+      "Supported": {
+        "n": 15,
+        "precision": 0.7222222222222222,
+        "recall": 0.8666666666666667,
+        "f1": 0.7878787878787878
+      },
+      "Contradicted": {
+        "n": 7,
+        "precision": 0.7142857142857143,
+        "recall": 0.7142857142857143,
+        "f1": 0.7142857142857143
+      },
+      "Unverified": {
+        "n": 8,
+        "precision": 0.75,
+        "recall": 0.375,
+        "f1": 0.5
+      }
+    },
+    "matrix": {
+      "Supported": {
+        "Supported": 13,
+        "Unverified": 1,
+        "Failure": 1
+      },
+      "Contradicted": {
+        "Supported": 2,
+        "Contradicted": 5
+      },
+      "Unverified": {
+        "Supported": 3,
+        "Contradicted": 2,
+        "Unverified": 3
+      }
+    },
+    "false_supported": 0.3333333333333333,
+    "false_contradicted": 0.08695652173913043,
+    "risk_recall": 0.6666666666666666,
+    "abstention": 0.0,
+    "failure": 0.03333333333333333,
+    "coverage": 0.9666666666666667,
+    "selective_accuracy": 0.7241379310344828
+  },
+  "rag": {
+    "correctness": {
+      "n": 26,
+      "scored": 26,
+      "agreement": 0.46153846153846156
+    },
+    "faithfulness": {
+      "n": 25,
+      "scored": 25,
+      "agreement": 0.48
+    },
+    "relevance": {
+      "n": 26,
+      "scored": 26,
+      "agreement": 0.19230769230769232
+    },
+    "hallucination_recall": 1.0,
+    "false_full": 0,
+    "risk_n": 15
+  }
+}

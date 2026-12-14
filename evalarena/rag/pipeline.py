@@ -1,25 +1,22 @@
-
+import re
 from time import perf_counter
 
-from evalarena.rag.document_loader import (
-    load_documents,
-)
-
+from evalarena.evaluation.grounding import injected
 from evalarena.rag.chunker import (
     chunk_documents,
 )
-
+from evalarena.rag.document_loader import (
+    load_documents,
+)
+from evalarena.rag.generator import (
+    OllamaGenerator,
+)
 from evalarena.rag.retriever import (
     VectorRetriever,
 )
 
-from evalarena.rag.generator import (
-    OllamaGenerator,
-)
-
 
 class RAGPipeline:
-
     def __init__(
         self,
         retriever=None,
@@ -27,18 +24,10 @@ class RAGPipeline:
     ):
 
         # Initialize the retriever.
-        self.retriever = (
-            retriever
-            if retriever is not None
-            else VectorRetriever()
-        )
+        self.retriever = retriever if retriever is not None else VectorRetriever()
 
         # Initialize the language model generator.
-        self.generator = (
-            generator
-            if generator is not None
-            else OllamaGenerator()
-        )
+        self.generator = generator if generator is not None else OllamaGenerator()
 
     def ingest(
         self,
@@ -61,16 +50,16 @@ class RAGPipeline:
         )
 
         # Create the vector index.
-        index_info = self.retriever.index(
-            chunks
-        )
+        replace = getattr(type(self.retriever), "replace_documents", None)
+        if replace is not None:
+            index_info = replace(self.retriever, chunks)
+        else:
+            index_info = self.retriever.index(chunks)
 
         return {
             "total_documents": len(documents),
             "total_chunks": len(chunks),
-            "embedding_dimension": (
-                index_info["embedding_dimension"]
-            ),
+            "embedding_dimension": (index_info["embedding_dimension"]),
         }
 
     def build_prompt(
@@ -82,7 +71,7 @@ class RAGPipeline:
         if not isinstance(question, str):
             raise ValueError("Invalid question.")
 
-        if not question.strip():
+        if not question.strip() or len(question) > 2000 or injected(question):
             raise ValueError("Question cannot be empty.")
 
         context_parts = []
@@ -92,12 +81,7 @@ class RAGPipeline:
             retrieved_chunks,
             start=1,
         ):
-
-            context_parts.append(
-                f"[Source {index}]\n"
-                f"File: {chunk['source']}\n"
-                f"{chunk['text']}"
-            )
+            context_parts.append(f"[Source {index}]\nFile: {chunk['source']}\n{chunk['text']}")
 
         context = "\n\n".join(context_parts)
 
@@ -114,6 +98,8 @@ class RAGPipeline:
             "Answer:"
         )
 
+        if len(prompt.encode()) > 3400:
+            raise ValueError("Generation context budget exceeded")
         return prompt
 
     def ask(
@@ -126,7 +112,7 @@ class RAGPipeline:
         if not isinstance(question, str):
             raise ValueError("Invalid question.")
 
-        if not question.strip():
+        if not question.strip() or len(question) > 2000 or injected(question):
             raise ValueError("Question cannot be empty.")
 
         start = perf_counter()
@@ -140,20 +126,40 @@ class RAGPipeline:
             min_score=min_score,
         )
 
-        retrieval_time = (
-            perf_counter() - retrieval_start
-        )
+        retrieval_time = perf_counter() - retrieval_start
 
+        original_count = len(retrieved_chunks)
+        usable: list[dict] = []
+        seen = set()
+        quarantined = 0
+        omitted = 0
+        for chunk in retrieved_chunks:
+            if injected(chunk["text"]) or injected(chunk["source"]):
+                quarantined += 1
+                continue
+            if chunk["text"] in seen:
+                continue
+            seen.add(chunk["text"])
+            try:
+                self.build_prompt(question, [*usable, chunk])
+            except ValueError:
+                omitted += 1
+                continue
+            usable.append(chunk)
+        retrieved_chunks = usable
+        context_info = {
+            "retrieved_count": original_count,
+            "omitted_for_budget": omitted,
+            "quarantined_count": quarantined,
+        }
         # Avoid generation when no evidence is found.
         if not retrieved_chunks:
-
             return {
                 "question": question,
-                "answer": (
-                    "I do not have enough information "
-                    "to answer this question."
-                ),
+                "answer": ("I do not have enough information to answer this question."),
                 "status": "No Evidence",
+                **context_info,
+                "citation_status": "not_applicable",
                 "sources": [],
                 "retrieved_chunks": [],
                 "retrieval_time": retrieval_time,
@@ -170,15 +176,13 @@ class RAGPipeline:
         # Generate the answer.
         generation_start = perf_counter()
 
-        answer = self.generator.generate(
-            prompt
-        )
+        answer = self.generator.generate(prompt)
 
-        generation_time = (
-            perf_counter() - generation_start
-        )
+        generation_time = perf_counter() - generation_start
 
         # Preserve retrieved source information.
+        cited = {int(n) for n in re.findall(r"\[Source (\d{1,5})\]", answer)}
+        valid = set(range(1, len(retrieved_chunks) + 1))
         sources = [
             {
                 "reference": f"Source {index}",
@@ -186,7 +190,6 @@ class RAGPipeline:
                 "source": chunk["source"],
                 "score": chunk["score"],
             }
-
             for index, chunk in enumerate(
                 retrieved_chunks,
                 start=1,
@@ -197,6 +200,13 @@ class RAGPipeline:
             "question": question,
             "answer": answer,
             "status": "Generated",
+            "citation_status": "missing"
+            if not cited
+            else "invalid"
+            if cited - valid
+            else "present_unverified",
+            "cited_sources": sorted(cited & valid),
+            **context_info,
             "sources": sources,
             "retrieved_chunks": retrieved_chunks,
             "retrieval_time": retrieval_time,

@@ -1,7 +1,7 @@
 name: evalarena
 
 x-backend: &backend
-  image: evalarena-backend:local
+  image: ${EVALARENA_BACKEND_IMAGE:-evalarena-backend:local}
   build: .
   init: true
   environment: &backend-environment
@@ -22,6 +22,8 @@ x-backend: &backend
     OTEL_EXPORTER_OTLP_TRACES_HEADERS: ${OTEL_EXPORTER_OTLP_TRACES_HEADERS:-}
     TASK_TIME_LIMIT: ${TASK_TIME_LIMIT:-3600}
     TASK_SOFT_TIME_LIMIT: ${TASK_SOFT_TIME_LIMIT:-3300}
+    NLI_REVISION: ${NLI_REVISION:-}
+    EMBEDDING_REVISION: ${EMBEDDING_REVISION:-}
   extra_hosts:
     - host.docker.internal:host-gateway
   volumes:
@@ -30,6 +32,7 @@ x-backend: &backend
       target: /app/checkpoints/evalarena-gpt2
       read_only: true
     - fine-tuned:/app/checkpoints/fine_tuned
+    - models:/app/model-cache
 
 services:
   db:
@@ -77,13 +80,6 @@ services:
     environment:
       <<: *backend-environment
       OTEL_SERVICE_NAME: evalarena-api
-    volumes:
-      - type: bind
-        source: ${EVALARENA_BASE_CHECKPOINT:-./checkpoints/evalarena-gpt2}
-        target: /app/checkpoints/evalarena-gpt2
-        read_only: true
-      - fine-tuned:/app/checkpoints/fine_tuned
-      - models:/app/model-cache
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -103,6 +99,7 @@ services:
     environment:
       <<: *backend-environment
       OTEL_SERVICE_NAME: evalarena-worker
+      RAG_JOB_PROTOCOL: ${RAG_JOB_PROTOCOL:-legacy-guarded-v1}
     command: ["python", "-m", "celery", "-A", "evalarena.jobs.celery_app:celery_app", "worker", "--pool=prefork", "--loglevel=INFO"]
     depends_on:
       migrate:
@@ -130,7 +127,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: evalarena-dashboard:local
+    image: ${EVALARENA_FRONTEND_IMAGE:-evalarena-dashboard:local}
     build: ./frontend
     ports:
       - "127.0.0.1:${DASHBOARD_PORT:-8080}:8080"

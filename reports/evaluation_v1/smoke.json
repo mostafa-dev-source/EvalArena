@@ -1,0 +1,35 @@
+{
+  "epochs_trained": 1,
+  "training_time": 5.008873300001142,
+  "training_examples": 9,
+  "validation_examples": 3,
+  "before": {
+    "loss": 4.290481213600405,
+    "perplexity": 73.00158940629956,
+    "evaluated_tokens": 31
+  },
+  "after": {
+    "loss": 3.5115702921344387,
+    "perplexity": 33.50083259601084,
+    "evaluated_tokens": 31
+  },
+  "base_tokens": 4,
+  "reloaded_tokens": 4,
+  "evaluation": {
+    "token_f1": 0.761904761904762,
+    "relevance": 1.0,
+    "uncertain": true,
+    "correctness": 1.0,
+    "exact_match": 0.0,
+    "judge_model": "qwen2.5:3b",
+    "faithfulness": 0.5,
+    "claim_statuses": [
+      "Supported",
+      "Unverified"
+    ],
+    "scoring_protocol": "full-v2",
+    "evaluation_latency_ms": 18672.671600004833
+  },
+  "persisted_metrics": 6,
+  "progress": 100
+}

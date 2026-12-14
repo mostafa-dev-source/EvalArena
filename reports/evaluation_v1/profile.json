@@ -1,0 +1,386 @@
+{
+  "prompt": "grounding-2.1",
+  "nli_load_s": 1.090509600006044,
+  "trials": [
+    {
+      "id": "dev-01",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.761904761904762,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": false,
+      "seconds": 4.2654064999951515,
+      "python_cpu_percent": 0.0,
+      "python_peak_bytes": 822398976
+    },
+    {
+      "id": "dev-01",
+      "route": "full",
+      "counts": {
+        "nli_calls": 2,
+        "llm_calls": 4
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.761904761904762,
+        "faithfulness": 0.5,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 11.545059999996738,
+      "python_cpu_percent": 6.5,
+      "python_peak_bytes": 824672256
+    },
+    {
+      "id": "dev-01",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 2,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.761904761904762,
+        "faithfulness": 0.5,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 6.383275699998194,
+      "python_cpu_percent": 9.1,
+      "python_peak_bytes": 825262080
+    },
+    {
+      "id": "dev-02",
+      "route": "full",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.6,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 5.873498100001598,
+      "python_cpu_percent": 5.3,
+      "python_peak_bytes": 825421824
+    },
+    {
+      "id": "dev-02",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.6,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 4.735511899998528,
+      "python_cpu_percent": 7.3,
+      "python_peak_bytes": 825421824
+    },
+    {
+      "id": "dev-02",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.6,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 3.8116666999994777,
+      "python_cpu_percent": 0.4,
+      "python_peak_bytes": 825421824
+    },
+    {
+      "id": "dev-03",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.0,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 6.06243550000363,
+      "python_cpu_percent": 5.9,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-03",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.0,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 4.39512239999749,
+      "python_cpu_percent": 0.0,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-03",
+      "route": "full",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.0,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 5.128965999996581,
+      "python_cpu_percent": 7.6,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-04",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.75,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": true,
+      "seconds": 5.440741299993533,
+      "python_cpu_percent": 0.3,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-04",
+      "route": "full",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.75,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 8.341934500000207,
+      "python_cpu_percent": 4.5,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-04",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.75,
+        "faithfulness": 0.0,
+        "correctness": 0.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 5.433896299997286,
+      "python_cpu_percent": 4.9,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-05",
+      "route": "full",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.888888888888889,
+        "faithfulness": 1.0,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 6.619449999998324,
+      "python_cpu_percent": 6.4,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-05",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.888888888888889,
+        "faithfulness": 1.0,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 4.194210000001476,
+      "python_cpu_percent": 10.1,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-05",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 0.0,
+        "token_f1": 0.888888888888889,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": false,
+      "seconds": 5.433765400004631,
+      "python_cpu_percent": 0.3,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-06",
+      "route": "selective",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 2
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 1.0,
+        "token_f1": 1.0,
+        "faithfulness": 1.0,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 2.8396569000033196,
+      "python_cpu_percent": 13.2,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-06",
+      "route": "original",
+      "counts": {
+        "llm_calls": 1
+      },
+      "scores": {
+        "exact_match": 1.0,
+        "token_f1": 1.0,
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "faith_agrees": false,
+      "seconds": 5.226601299997128,
+      "python_cpu_percent": 0.0,
+      "python_peak_bytes": 825573376
+    },
+    {
+      "id": "dev-06",
+      "route": "full",
+      "counts": {
+        "nli_calls": 1,
+        "llm_calls": 3
+      },
+      "state": "scored",
+      "scores": {
+        "exact_match": 1.0,
+        "token_f1": 1.0,
+        "faithfulness": 1.0,
+        "correctness": 1.0,
+        "relevance": 1.0
+      },
+      "faith_agrees": true,
+      "seconds": 4.020677599997725,
+      "python_cpu_percent": 9.3,
+      "python_peak_bytes": 825573376
+    }
+  ],
+  "timing": {
+    "original": {
+      "n": 6,
+      "mean_s": 4.762217266664568,
+      "median_s": 4.810861849997309,
+      "p95_s": 5.440741299993533,
+      "p99_s": null,
+      "first_s": 4.2654064999951515,
+      "warm_mean_s": 4.861579419998452,
+      "per_second": 0.20998621944445525
+    },
+    "full": {
+      "n": 6,
+      "mean_s": 6.921597699998529,
+      "median_s": 6.246474049999961,
+      "p95_s": 11.545059999996738,
+      "p99_s": null,
+      "first_s": 11.545059999996738,
+      "warm_mean_s": 5.9969052399988865,
+      "per_second": 0.1444753138426714
+    },
+    "selective": {
+      "n": 6,
+      "mean_s": 4.941497716667072,
+      "median_s": 5.084704099997907,
+      "p95_s": 6.383275699998194,
+      "p99_s": null,
+      "first_s": 6.383275699998194,
+      "warm_mean_s": 4.653142120000848,
+      "per_second": 0.20236779562340407
+    }
+  }
+}

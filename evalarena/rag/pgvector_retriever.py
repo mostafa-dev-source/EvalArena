@@ -104,14 +104,28 @@ class PgVectorRetriever:
             "dimension": len(embedding),
         }
 
-    def index(self, chunks) -> dict:
+    def replace_documents(self, chunks) -> dict:
+        """Replace full snapshots of the supplied sources in one locked transaction."""
+        return self.index(chunks, replace_sources=True)
+
+    def index(self, chunks, *, replace_sources: bool = False) -> dict:
         self._validate_chunks(chunks)
+        if len(chunks) > 10000:
+            raise ValueError("Chunk budget exceeded")
         embeddings = self._encode([chunk["text"] for chunk in chunks])
         dimension = len(embeddings[0])
         with session_scope() as session:
             repository = VectorRepository(session)
             repository.lock(self.collection_id)
             repository.check_dimension(self.collection_id, dimension, initialize=True)
+            if replace_sources:
+                session.execute(
+                    delete(DocumentEmbedding).where(
+                        DocumentEmbedding.collection_id == self.collection_id,
+                        DocumentEmbedding.source.in_({c["source"] for c in chunks}),
+                        DocumentEmbedding.id.not_in([c["id"] for c in chunks]),
+                    )
+                )
             statement = insert(DocumentEmbedding)
             session.execute(
                 statement.on_conflict_do_update(

@@ -17,3 +17,11 @@ experiments
 vector_store
 *.sql
 tests
+
+# Local logs and private keys
+**/*.log
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+documents/copilot_engineering_review.md

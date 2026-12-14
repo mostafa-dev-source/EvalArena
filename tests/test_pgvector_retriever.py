@@ -86,6 +86,18 @@ def indexed_retriever(retriever, chunks):
     return retriever
 
 
+def test_rechunk_replaces_only_supplied_sources(indexed_retriever, chunks):
+    source = chunks[0]
+    stale = {**source, "id": "training.txt#1", "chunk_index": 1}
+    indexed_retriever.index([stale])
+    assert indexed_retriever.get_collection_info()["total_chunks"] == 4
+    result = indexed_retriever.replace_documents([{**source, "text": "Updated training"}])
+    assert result["total_chunks"] == 3
+    hits = indexed_retriever.retrieve("Updated training", source=source["source"])
+    assert [hit["id"] for hit in hits] == [source["id"]]
+    assert hits[0]["text"] == "Updated training"
+
+
 # Test collection creation.
 def test_creation(retriever):
 

@@ -3,8 +3,14 @@ import { ApiError, api, onExpired, validationMessage } from './api'
 import { labels } from './labs'
 import { canCancel, pct, number } from './ui'
 import type { Job } from './api'
+import { evaluationStateNotice } from './workspace'
 
 describe('dashboard inputs', () => {
+  it('does not render unavailable or failed evaluations as scored values', () => {
+    expect(evaluationStateNotice('unavailable')).toContain('no numeric score')
+    expect(evaluationStateNotice('failed')).toContain('no numeric result')
+    expect(evaluationStateNotice('evaluated')).toBeNull()
+  })
   it('parses integer classification labels and rejects malformed or unsafe labels', () => {
     expect(labels('0, 1\n-2')).toEqual([0, 1, -2])
     expect(() => labels('label, 0')).toThrow()

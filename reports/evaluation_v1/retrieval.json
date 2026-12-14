@@ -1,0 +1,1795 @@
+{
+  "index": {
+    "total_chunks": 3,
+    "embedding_dimension": 384
+  },
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "dev": {
+    "original": {
+      "rankings": [
+        {
+          "query": "What is fine-tuning?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.02199119999568211,
+          "hits": [
+            [
+              "training.txt",
+              0.25091075897216797,
+              0.6666666666666666
+            ],
+            [
+              "evalarena.txt",
+              0.1680072844028473,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              0.08047422766685486,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "How is hallucination detected?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.015547699993476272,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.2952282428741455,
+              0.3333333333333333
+            ],
+            [
+              "evalarena.txt",
+              0.04537666589021683,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.044967859983444214,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What is EvalArena?",
+          "relevant": [
+            "evalarena.txt"
+          ],
+          "seconds": 0.015157999994698912,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.7631466388702393,
+              0.5
+            ],
+            [
+              "evaluation.txt",
+              0.4011181592941284,
+              0.5
+            ],
+            [
+              "training.txt",
+              0.364016056060791,
+              0.5
+            ]
+          ]
+        },
+        {
+          "query": "How can training stop early?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.015518499996687751,
+          "hits": [
+            [
+              "training.txt",
+              0.3725646436214447,
+              0.4
+            ],
+            [
+              "evalarena.txt",
+              0.057900555431842804,
+              0.2
+            ],
+            [
+              "evaluation.txt",
+              0.034250952303409576,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What is the price of Bitcoin?",
+          "relevant": [],
+          "seconds": 0.01614780000090832,
+          "hits": [
+            [
+              "evaluation.txt",
+              -0.017101045697927475,
+              0.0
+            ],
+            [
+              "evalarena.txt",
+              -0.024928636848926544,
+              0.0
+            ],
+            [
+              "training.txt",
+              -0.06158554553985596,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Who founded EvalArena?",
+          "relevant": [],
+          "seconds": 0.01753370000369614,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.581360936164856,
+              0.3333333333333333
+            ],
+            [
+              "training.txt",
+              0.25487565994262695,
+              0.3333333333333333
+            ],
+            [
+              "evaluation.txt",
+              0.23178572952747345,
+              0.3333333333333333
+            ]
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 2,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        }
+      ]
+    },
+    "prefixed": {
+      "rankings": [
+        {
+          "query": "What is fine-tuning?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.015393399997265078,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.6347169876098633,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.529935359954834,
+              0.6666666666666666
+            ],
+            [
+              "evaluation.txt",
+              0.38103583455085754,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "How is hallucination detected?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.016454199998406693,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.4702104330062866,
+              0.3333333333333333
+            ],
+            [
+              "evalarena.txt",
+              0.3910875618457794,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.2435363531112671,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What is EvalArena?",
+          "relevant": [
+            "evalarena.txt"
+          ],
+          "seconds": 0.01874110000062501,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.7584378719329834,
+              0.5
+            ],
+            [
+              "evaluation.txt",
+              0.4219721555709839,
+              0.5
+            ],
+            [
+              "training.txt",
+              0.36678075790405273,
+              0.5
+            ]
+          ]
+        },
+        {
+          "query": "How can training stop early?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.01786290000018198,
+          "hits": [
+            [
+              "training.txt",
+              0.5778610706329346,
+              0.4
+            ],
+            [
+              "evalarena.txt",
+              0.46712639927864075,
+              0.2
+            ],
+            [
+              "evaluation.txt",
+              0.275412917137146,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What is the price of Bitcoin?",
+          "relevant": [],
+          "seconds": 0.016250000000582077,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.39814820885658264,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              0.21526500582695007,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.19557416439056396,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Who founded EvalArena?",
+          "relevant": [],
+          "seconds": 0.013283899999805726,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.6243904829025269,
+              0.3333333333333333
+            ],
+            [
+              "training.txt",
+              0.2881271243095398,
+              0.3333333333333333
+            ],
+            [
+              "evaluation.txt",
+              0.2793000340461731,
+              0.3333333333333333
+            ]
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 8,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 8,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 6,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 6,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 3,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 3,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.6577324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        }
+      ]
+    }
+  },
+  "held": {
+    "original": {
+      "rankings": [
+        {
+          "query": "What framework trains neural networks?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.01616680000006454,
+          "hits": [
+            [
+              "training.txt",
+              0.5249918699264526,
+              0.2
+            ],
+            [
+              "evalarena.txt",
+              0.3182283341884613,
+              0.4
+            ],
+            [
+              "evaluation.txt",
+              0.22755804657936096,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "How are semantic scores computed?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.016194199997698888,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.44367465376853943,
+              0.25
+            ],
+            [
+              "training.txt",
+              0.20911577343940735,
+              0.0
+            ],
+            [
+              "evalarena.txt",
+              0.10362501442432404,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What experiment metrics are tracked?",
+          "relevant": [
+            "evalarena.txt"
+          ],
+          "seconds": 0.01683200000115903,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.24682149291038513,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              0.20777186751365662,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.12863966822624207,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Which factual labels can a claim receive?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.01582619999680901,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.26600074768066406,
+              0.0
+            ],
+            [
+              "training.txt",
+              -0.038552407175302505,
+              0.0
+            ],
+            [
+              "evalarena.txt",
+              -0.04131411761045456,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Where can I buy concert tickets?",
+          "relevant": [],
+          "seconds": 0.01636010000220267,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.03447131812572479,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.002622487023472786,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              -0.00630221888422966,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What GPU does EvalArena require?",
+          "relevant": [],
+          "seconds": 0.014047800003027078,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.49528050422668457,
+              0.25
+            ],
+            [
+              "training.txt",
+              0.33217209577560425,
+              0.25
+            ],
+            [
+              "evaluation.txt",
+              0.28811031579971313,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 4,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 4,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.5,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.16666666666666666,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 0.5,
+          "mrr": 0.5,
+          "ndcg_at_k": 0.5,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 2,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 0
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 0
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 0
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.08333333333333333,
+          "recall_at_k": 0.25,
+          "hit_rate_at_k": 0.25,
+          "mrr": 0.25,
+          "ndcg_at_k": 0.25,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 3,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 0
+        }
+      ]
+    },
+    "prefixed": {
+      "rankings": [
+        {
+          "query": "What framework trains neural networks?",
+          "relevant": [
+            "training.txt"
+          ],
+          "seconds": 0.014612599996326026,
+          "hits": [
+            [
+              "training.txt",
+              0.7200546264648438,
+              0.2
+            ],
+            [
+              "evalarena.txt",
+              0.6771348714828491,
+              0.4
+            ],
+            [
+              "evaluation.txt",
+              0.482709139585495,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "How are semantic scores computed?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.016134999998030253,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.6533063650131226,
+              0.25
+            ],
+            [
+              "evalarena.txt",
+              0.4866512417793274,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.43538790941238403,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What experiment metrics are tracked?",
+          "relevant": [
+            "evalarena.txt"
+          ],
+          "seconds": 0.015781099995365366,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.5800378322601318,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              0.4038297235965729,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.33306166529655457,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Which factual labels can a claim receive?",
+          "relevant": [
+            "evaluation.txt"
+          ],
+          "seconds": 0.018945900003018323,
+          "hits": [
+            [
+              "evaluation.txt",
+              0.5016971826553345,
+              0.0
+            ],
+            [
+              "evalarena.txt",
+              0.39071154594421387,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.21410822868347168,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "Where can I buy concert tickets?",
+          "relevant": [],
+          "seconds": 0.037856100003409665,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.38042861223220825,
+              0.0
+            ],
+            [
+              "training.txt",
+              0.18945640325546265,
+              0.0
+            ],
+            [
+              "evaluation.txt",
+              0.18073605000972748,
+              0.0
+            ]
+          ]
+        },
+        {
+          "query": "What GPU does EvalArena require?",
+          "relevant": [],
+          "seconds": 0.026980800001183525,
+          "hits": [
+            [
+              "evalarena.txt",
+              0.5877955555915833,
+              0.25
+            ],
+            [
+              "training.txt",
+              0.3750886917114258,
+              0.25
+            ],
+            [
+              "evaluation.txt",
+              0.3418262004852295,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "scores": [
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 8,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.2,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 8,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.25,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.3,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 7,
+          "unanswerable": 2,
+          "false_positives": 2
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 5,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.4,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 5,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 0,
+          "irrelevant_hits": 0,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": false,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.75,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.75,
+          "total_queries": 4,
+          "k": 1,
+          "misses": 1,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        },
+        {
+          "cutoff": 0.5,
+          "rerank": true,
+          "precision_at_k": 0.3333333333333333,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg_at_k": 0.9077324383928644,
+          "total_queries": 4,
+          "k": 3,
+          "misses": 0,
+          "irrelevant_hits": 1,
+          "unanswerable": 2,
+          "false_positives": 1
+        }
+      ]
+    }
+  }
+}

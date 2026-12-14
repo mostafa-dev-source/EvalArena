@@ -137,9 +137,17 @@ export function JobDetails({ id, user }: { id: string; user: User }) {
   </Card>
 }
 
+export function evaluationStateNotice(state: unknown): string | null {
+  if (state === 'unavailable') return 'Correctness is unavailable; no numeric score was produced.'
+  if (state === 'failed') return 'The evaluation failed; no numeric result is available.'
+  return null
+}
+
 function JobResult({ result }: { result: Metrics }) {
   const history = typeof result.history === 'object' && result.history !== null ? result.history as Metrics : {}
+  const evaluationNotice = evaluationStateNotice(result.evaluation_state)
   return <>
+    {evaluationNotice && <p className="card-note" role={result.evaluation_state === 'failed' ? 'alert' : 'status'}>{evaluationNotice}</p>}
     <MetricList data={result} fields={['training_accuracy', 'validation_accuracy', 'testing_accuracy', 'epochs_trained',
       'best_val_loss', 'overfitting_gap', 'training_time', 'training_seconds', 'correctness', 'faithfulness', 'relevance',
       'exact_match', 'token_f1', 'evaluation_latency_ms', 'loss_improvement']} />
