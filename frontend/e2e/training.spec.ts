@@ -29,5 +29,41 @@ test('signs in, submits real training, and displays its persisted result', async
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.getByRole('link', { name: 'Job center', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Job center' })).toBeVisible()
+  
+  // OVERFLOW_DIAGNOSTICS
+  const layout = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+
+    return {
+      viewport,
+      pageWidth: document.documentElement.scrollWidth,
+      elements: Array.from(document.querySelectorAll('body *'))
+        .map(el => {
+          const rect = el.getBoundingClientRect();
+          const css = getComputedStyle(el);
+
+          return {
+            tag: el.tagName,
+            className: el.getAttribute('class'),
+            parent: el.parentElement?.getAttribute('class'),
+            width: Math.round(rect.width),
+            right: Math.round(rect.right),
+            minWidth: css.minWidth,
+            maxWidth: css.maxWidth,
+            display: css.display,
+            overflowX: css.overflowX,
+            whiteSpace: css.whiteSpace,
+            gridColumns: css.gridTemplateColumns,
+            position: css.position
+          };
+        })
+        .filter(el => el.right > viewport + 1)
+        .slice(0, 60)
+    };
+  });
+
+  console.log('OVERFLOW_DIAGNOSTICS');
+  console.log(JSON.stringify(layout, null, 2));
+
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
