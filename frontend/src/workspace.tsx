@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Activity, ArrowRight, Boxes, Database, FlaskConical, Layers3, Plus } from 'lucide-react'
+import { ArrowRight, Cpu, Database, Layers3, Plus, Server, Zap } from 'lucide-react'
+import { JobDistribution, QuickActions, Totals, type Summary } from './overview'
 import { post, submitJob, type Experiment, type Job, type JobPage, type JobType, type Metrics, type Page, type System, type User } from './api'
 import { Badge, Card, ErrorNotice, Facts, JobTable, JsonDetails, LossChart, MetricList, More, PageHeader, Pending, Progress, canCancel, names, number, pct, shortId, time, titleCase, useQuery } from './ui'
 
-type Summary = { counts: Record<string, number>; job_statuses: Record<string, number> }
 type CatalogItem = { id: string; name: string; framework?: string; task_type?: string; description?: string | null }
 type Version = { id: string; version: string; configuration: Metrics; parameter_count?: number; checksum?: string; total_samples?: number }
 type ExperimentPage = { experiments: Experiment[]; total: number }
@@ -15,42 +15,47 @@ export function Overview({ user }: { user: User }) {
   const jobs = useQuery<JobPage>('/jobs?limit=5', 3000)
   const experiments = useQuery<ExperimentPage>('/experiments?limit=5', 12000)
   const status = useQuery<System>('/platform/status', 15000)
-  const cards = [
-    ['Models', 'models', Boxes, 'models'], ['Datasets', 'datasets', Database, 'datasets'],
-    ['Experiments', 'experiments', FlaskConical, 'experiments'], ['Background jobs', 'jobs', Layers3, 'jobs'],
-  ] as const
-  return <>
-    <PageHeader title="Workspace overview" description="Monitor experiments, training runs, and the services that execute them."
-      action={user.role !== 'viewer' && <a className="button primary" href="#/training"><Plus size={16} /> New training job</a>} />
+  const snapshot = summary.error ? undefined : summary.data
+  return <div className="overview">
+    <PageHeader title="Workspace overview" description="Track training jobs, experiment results, and system health."
+      action={user.role !== 'viewer' && <a className="button primary" href="#/training"><Plus size={17} /> New training job</a>} />
     {summary.error && <ErrorNotice message={summary.error} retry={summary.refresh} />}
-    <div className="stats-grid">{cards.map(([label, key, Icon, route]) => <a className="stat-card" href={'#/' + route} key={key}>
-      <span><Icon size={18} />{label}</span><strong>{number(summary.data?.counts[key], 0)}</strong>
-      <ArrowRight size={16} className="stat-arrow" /></a>)}</div>
+    <Totals summary={snapshot} />
     <div className="overview-panels">
-      <Card title="Job activity" action={<a className="text-button" href="#/jobs">Job center <ArrowRight size={15} /></a>}>
-        <Facts items={['running', 'completed', 'failed'].map(key => [
-          titleCase(key), summary.data ? number(summary.data.job_statuses[key] || 0, 0) : '—',
-        ])} />
-        {jobs.data ? <JobTable jobs={jobs.data.items} /> : <Pending error={jobs.error} retry={jobs.refresh} />}
+      <div className="activity">
+        <Card title="Job activity" action={<a className="text-button" href="#/jobs">Job center <ArrowRight size={15} /></a>}>
+          {jobs.data && !jobs.error ? <JobTable jobs={jobs.data.items} /> : <Pending error={jobs.error} retry={jobs.refresh} />}
+        </Card>
+      </div>
+      <Card title="Job distribution">
+        {snapshot ? <JobDistribution summary={snapshot} /> : <Pending empty={summary.error ? 'Job counts unavailable.' : undefined} />}
       </Card>
       <Card title="System health" action={<a className="text-button" href="#/monitoring">Details <ArrowRight size={15} /></a>}>
-        {status.data ? <ServiceFacts system={status.data} /> : <Pending error={status.error} retry={status.refresh} />}
+        {status.data && !status.error ? <ServiceFacts system={status.data} /> : <Pending error={status.error} retry={status.refresh} />}
       </Card>
+      <div className="recent">
+        <Card title="Recent experiments" action={<a className="text-button" href="#/experiments">All experiments <ArrowRight size={15} /></a>}>
+          {experiments.data && !experiments.error ? <ExperimentTable rows={experiments.data.experiments} overview /> :
+            <Pending error={experiments.error} retry={experiments.refresh} />}
+          {snapshot && <p className="card-note">{number(snapshot.counts.evaluations, 0)} stored evaluation measurements</p>}
+        </Card>
+      </div>
+      <QuickActions user={user} />
     </div>
-    <Card title="Recent experiments" action={<a className="text-button" href="#/experiments">All experiments <ArrowRight size={15} /></a>}>
-      {summary.data && <p className="card-note">{number(summary.data.counts.evaluations, 0)} stored evaluation measurements</p>}
-      {experiments.data ? <ExperimentTable rows={experiments.data.experiments} /> : <Pending error={experiments.error} retry={experiments.refresh} />}
-    </Card>
-  </>
+  </div>
 }
 
 function ServiceFacts({ system }: { system: System }) {
+  const services = [['api', 'FastAPI', Server], ['postgresql', 'PostgreSQL', Database], ['redis', 'Redis', Zap]] as const
   return <div className="service-list">
-    {(['api', 'postgresql', 'redis'] as const).map(key => <div key={key}>
-      <span><Activity size={15} />{key === 'api' ? 'FastAPI' : key === 'postgresql' ? 'PostgreSQL' : 'Redis'}</span>
-      <Badge status={system[key] ? 'available' : 'unavailable'} /></div>)}
-    <div><span><Activity size={15} />Celery workers</span><strong>{system.workers === 0 ? 'No response' : number(system.workers, 0)}</strong></div>
-    <div><span><Layers3 size={15} />Broker queue depth</span><strong>{number(system.queue_depth, 0)}</strong></div>
+    {services.map(([key, label, Icon]) => <div key={key}>
+      <span><Icon size={16} />{label}</span>
+      <Badge status={system[key] == null ? 'unknown' : system[key] ? 'available' : 'unavailable'} /></div>)}
+    <div><span><Cpu size={16} />Celery workers</span>
+      {system.workers === 0 ? <Badge status="no_response" /> :
+        <strong>{system.workers == null ? 'Unknown' : number(system.workers, 0)}</strong>}</div>
+    <div><span><Layers3 size={16} />Broker queue depth</span>
+      <strong>{system.queue_depth == null ? 'Unknown' : number(system.queue_depth, 0)}</strong></div>
   </div>
 }
 
@@ -215,12 +220,14 @@ export function Training({ user }: { user: User }) {
   </>
 }
 
-function ExperimentTable({ rows }: { rows: Experiment[] }) {
+function ExperimentTable({ rows, overview }: { rows: Experiment[]; overview?: boolean }) {
   if (!rows.length) return <Pending empty="No experiments match this view." />
   return <div className="table-wrap"><table><thead><tr><th>Model</th><th>Dataset</th><th>Status</th><th>Test accuracy</th><th>Created</th></tr></thead>
     <tbody>{rows.map(row => <tr key={row.experiment_id}><td><a className="table-link" href={'#/experiments/' + row.experiment_id}>{row.model}</a>
       <small className="mono">{shortId(row.experiment_id)}</small></td><td>{row.dataset || '—'}</td>
-      <td><Badge status={row.status} /></td><td>{pct(row.accuracy)}</td><td>{time(row.timestamp)}</td>
+      <td><Badge status={row.status} /></td><td>
+        {overview && row.accuracy != null && <meter aria-hidden="true" min={0} max={1} value={row.accuracy} />}
+        {pct(row.accuracy)}</td><td>{time(row.timestamp)}</td>
     </tr>)}</tbody></table></div>
 }
 

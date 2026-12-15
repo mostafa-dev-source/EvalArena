@@ -1,26 +1,58 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, Beaker, Boxes, BrainCircuit, CircleUserRound, Database, FlaskConical, Gauge,
-  LayoutDashboard, Layers3, LogOut, Menu, ShieldCheck, Waypoints, X } from 'lucide-react'
+import { Activity, Beaker, Boxes, BrainCircuit, ChevronRight, CircleUserRound, Database, FlaskConical,
+  Gauge, LayoutDashboard, Layers3, LogOut, Menu, Moon, PanelLeft, ShieldCheck, Sun, X } from 'lucide-react'
 import { api, login, logout, onExpired, refreshSession, type User } from './api'
 import { ErrorNotice, Pending, useQuery } from './ui'
 import { Catalog, Experiments, Jobs, Monitoring, Overview, Training } from './workspace'
 import { Account, Admin, Agents, Evaluation } from './labs'
 import './styles.css'
+import './shell.css'
+import './overview.css'
 
-const workspace = [
-  ['overview', 'Overview', LayoutDashboard], ['models', 'Model registry', Boxes],
-  ['datasets', 'Datasets', Database], ['training', 'Training lab', FlaskConical],
-  ['experiments', 'Experiments', Beaker], ['evaluation', 'Evaluation lab', Gauge],
-  ['agents', 'Agent lab', BrainCircuit], ['jobs', 'Job center', Layers3],
-] as const
-const settings = [
-  ['monitoring', 'Monitoring', Activity], ['account', 'Account', CircleUserRound],
-  ['admin', 'Administration', ShieldCheck],
+const navigation = [
+  ['Workspace', [
+    ['overview', 'Overview', LayoutDashboard], ['models', 'Model registry', Boxes], ['datasets', 'Datasets', Database],
+  ]],
+  ['AI engineering', [
+    ['training', 'Training lab', FlaskConical], ['experiments', 'Experiments', Beaker],
+    ['evaluation', 'Evaluation lab', Gauge], ['agents', 'Agent lab', BrainCircuit],
+  ]],
+  ['Operations', [['jobs', 'Job center', Layers3], ['monitoring', 'Monitoring', Activity]]],
+  ['Settings', [['account', 'Account', CircleUserRound], ['admin', 'Administration', ShieldCheck]]],
 ] as const
 
 function Brand() {
-  return <div className="brand"><span className="brand-symbol"><Waypoints size={23} strokeWidth={2.2} /></span><span>EvalArena<small>AI ENGINEERING LAB</small></span></div>
+  return <div className="brand">
+    <svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32">
+      <path fill="currentColor" d="m2 10 16-9 16 9-16 9z"/>
+      <path fill="currentColor" opacity=".76" d="m2 18 5-3 11 6 11-6 5 3-16 9z"/>
+      <path fill="currentColor" opacity=".5" d="m2 26 5-3 11 6 11-6 5 3-16 9z"/>
+    </svg>
+    <span>EvalArena</span>
+  </div>
+}
+
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem('evalarena-theme')
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch { /* Storage can be disabled by the browser. */ }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function ThemeSwitch() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const label = dark ? 'Switch to light theme' : 'Switch to dark theme'
+  function toggle() {
+    const theme = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    setDark(!dark)
+    try { localStorage.setItem('evalarena-theme', theme) } catch { /* Keep the current tab's choice. */ }
+  }
+  return <button type="button" className="icon-button theme" title={label} aria-label={label} onClick={toggle}>
+    {dark ? <Sun size={18} /> : <Moon size={18} />}
+  </button>
 }
 
 function Login({ signedIn }: { signedIn: (user: User) => void }) {
@@ -35,7 +67,7 @@ function Login({ signedIn }: { signedIn: (user: User) => void }) {
     catch (error) { setError((error as Error).message) }
     finally { setBusy(false) }
   }
-  return <main className="signin"><Brand /><section className="signin-card">
+  return <main className="signin"><ThemeSwitch /><Brand /><section className="signin-card">
     <h1>{register ? 'Create an account' : 'Sign in to EvalArena'}</h1>
     <p>Access your training jobs, evaluation results, and experiments.</p>
     <form onSubmit={submit}>
@@ -61,7 +93,14 @@ function App() {
   const [checking, setChecking] = useState(true)
   const [sessionError, setSessionError] = useState('')
   const [route, setRoute] = useState(currentRoute)
-  const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const drawer = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 901px)')
+    function closeOnDesktop() { if (desktop.matches) drawer.current?.close() }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
   useEffect(() => {
     let active = true
     onExpired(() => { if (active) setUser(undefined) })
@@ -72,7 +111,7 @@ function App() {
       } catch { if (active) setSessionError('The API could not be reached.') }
       finally { if (active) setChecking(false) }
     }
-    const navigate = () => { setRoute(currentRoute()); setMenu(false); window.scrollTo(0, 0) }
+    const navigate = () => { setRoute(currentRoute()); drawer.current?.close(); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', navigate)
     void restore()
     return () => { active = false; onExpired(() => {}); window.removeEventListener('hashchange', navigate) }
@@ -81,10 +120,11 @@ function App() {
   if (!user) return <><Login signedIn={identity => { setUser(identity); setSessionError('') }} />
     {sessionError && <div className="session-error"><ErrorNotice message={sessionError} /></div>}</>
 
-  const sections = [
-    ['Workspace', workspace], ['Settings', settings.filter(item => item[0] !== 'admin' || user.role === 'admin')],
-  ] as const
-  const pageName = sections.flatMap(([, items]) => [...items]).find(([key]) => key === route.page)?.[1] || 'Overview'
+  const sections = navigation.map(([label, items]) => ({
+    label, items: items.filter(([key]) => key !== 'admin' || user.role === 'admin'),
+  }))
+  const section = sections.find(group => group.items.some(([key]) => key === route.page)) ?? sections[0]
+  const current = section.items.find(([key]) => key === route.page) ?? section.items[0]
   const screens = {
     overview: <Overview user={user} />, models: <Catalog key="models" datasets={false} user={user} />,
     datasets: <Catalog key="datasets" datasets user={user} />, training: <Training user={user} />,
@@ -97,24 +137,45 @@ function App() {
     try { await logout(); setSessionError('') }
     catch { setSessionError('Sign-out could not be confirmed. Try again.') }
   }
-  return <div className="shell">
+  const close = () => drawer.current?.close()
+  const sidebar = <>
+    <a href="#/overview" className="brand-link" aria-label="EvalArena overview" onClick={close}><Brand /></a>
+    <nav aria-label="Workspace navigation">
+      {sections.map(({ label, items }) => <div className="nav-section" key={label}>
+        <p>{label}</p>
+        {items.map(([key, title, Icon]) => <a key={key} aria-current={route.page === key ? 'page' : undefined}
+          href={'#/' + key} aria-label={title} title={collapsed ? title : undefined} onClick={close}>
+          <Icon size={17} aria-hidden="true" /><span>{title}</span>
+        </a>)}
+      </div>)}
+    </nav>
+    <a className="sidebar-profile" href="#/account" aria-label={'Account for ' + user.email} onClick={close}>
+      <span className="avatar">{user.email.slice(0, 2).toUpperCase()}</span>
+      <span><strong>{user.email}</strong><small>{user.role}</small></span>
+      <ChevronRight size={15} />
+    </a>
+  </>
+  const collapseLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  return <div className={collapsed ? 'shell compact' : 'shell'}>
     <a href="#main-content" className="skip" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>Skip to content</a>
-    {menu && <button className="menu-overlay" aria-label="Close navigation" onClick={() => setMenu(false)} />}
-    <aside className={'sidebar' + (menu ? ' open' : '')}>
-      <a href="#/overview" className="brand-link" aria-label="EvalArena overview"><Brand /></a>
-      <button className="icon-button close-nav" aria-label="Close navigation" onClick={() => setMenu(false)}><X size={19} /></button>
-      <nav aria-label="Workspace navigation">{sections.map(([label, items]) => <div className="nav-section" key={label}>
-        <p>{label}</p>{items.map(([key, title, Icon]) => <a aria-current={route.page === key ? 'page' : undefined}
-          href={'#/' + key} className={route.page === key ? 'active' : ''} key={key}><Icon size={17} />{title}</a>)}
-      </div>)}</nav>
-      <a className="sidebar-profile" href="#/account"><span className="avatar">{user.email.slice(0, 2).toUpperCase()}</span>
-        <span><strong>{user.email}</strong><small>{user.role}</small></span></a>
-    </aside>
+    <aside className="sidebar">{sidebar}</aside>
+    <dialog ref={drawer} className="drawer" aria-label="Navigation"
+      onClick={event => { if (event.clientX > event.currentTarget.getBoundingClientRect().right) close() }}>
+      <button className="icon-button close-nav" aria-label="Close navigation" onClick={close}><X size={19} /></button>
+      {sidebar}
+    </dialog>
     <div className="workspace">
-      <div className="topbar"><div>
-        <button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={19} /></button>
-        <span className="breadcrumb">Workspace <i>/</i> <strong>{pageName}</strong></span>
-      </div><button className="text-button" onClick={() => void signOut()}><LogOut size={16} /> Sign out</button></div>
+      <div className="topbar">
+        <button className="icon-button mobile-menu" aria-label="Open navigation" aria-haspopup="dialog"
+          onClick={() => drawer.current?.showModal()}><Menu size={20} /></button>
+        <button className="icon-button collapse" aria-label={collapseLabel} title={collapseLabel}
+          aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeft size={18} /></button>
+        <span className="breadcrumb"><span>{section.label}</span><ChevronRight size={14} /><strong>{current[1]}</strong></span>
+        <ThemeSwitch />
+        <button className="text-button signout" aria-label="Sign out" onClick={() => void signOut()}>
+          <LogOut size={16} /><span>Sign out</span>
+        </button>
+      </div>
       <main id="main-content" tabIndex={-1} className="content">
         {sessionError && <ErrorNotice message={sessionError} />}
         {Object.hasOwn(screens, route.page) ? screens[route.page as keyof typeof screens] : screens.overview}
@@ -123,4 +184,5 @@ function App() {
   </div>
 }
 
+document.documentElement.dataset.theme = initialTheme()
 createRoot(document.getElementById('root')!).render(<App />)
