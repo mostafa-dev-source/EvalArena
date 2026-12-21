@@ -250,4 +250,4 @@ EvalArena is an AI engineering laboratory with a production-oriented platform an
 
 ---
 
-Developed by **[Mostafa Kassem Bayram (MostafAI)](https://github.com/mostafa-dev-source)** — AI Engineer focused on applied AI, evaluation, intelligent systems and optimization.
+Developed by **[Mostafa Bayram (MostafAI)](https://github.com/mostafa-dev-source)** — AI Engineer focused on applied AI, evaluation, intelligent systems and optimization.
