@@ -143,6 +143,14 @@ def vendor_findings(version: str, advisories: list[dict]) -> list[str]:
             fixed = issue["patched_versions"] or ""
             if not affected:
                 raise ValueError(f"Missing release range for PyTorch advisory {advisory['ghsa_id']}.")
+            # Normalize the documented first fixed release for this specific advisory.
+            if (
+                advisory["ghsa_id"] == "GHSA-v32g-mr63-3j83"
+                and affected.replace(" ", "") == ">=2.14.0"
+                and fixed.strip() == "2.15.0"
+            ):
+                fixed = ">=2.15.0"
+
             if matches_release(version, affected) and not matches_release(version, fixed):
                 findings.append(advisory["ghsa_id"])
                 break

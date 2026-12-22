@@ -96,3 +96,22 @@ def test_vendor_advisory_uses_stated_fixed_release_and_vendor_package_name():
     }
     assert vendor_findings("2.14.1", [advisory]) == ["demo"]
     assert vendor_findings("2.15.0", [advisory]) == []
+
+
+def test_pytorch_file_read_advisory_fixed_releases():
+    advisory = {
+        "ghsa_id": "GHSA-v32g-mr63-3j83",
+        "vulnerabilities": [
+            {
+                "package": {"ecosystem": "pip", "name": "torch"},
+                "vulnerable_version_range": ">=2.14.0",
+                "patched_versions": "2.15.0",
+            }
+        ],
+    }
+
+    assert vendor_findings("2.14.1", [advisory]) == [
+        "GHSA-v32g-mr63-3j83"
+    ]
+    assert vendor_findings("2.15.0", [advisory]) == []
+    assert vendor_findings("2.16.0", [advisory]) == []
