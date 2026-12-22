@@ -1,7 +1,7 @@
 name: evalarena
 
 x-backend: &backend
-  image: ${EVALARENA_BACKEND_IMAGE:-evalarena-backend:local}
+  image: ${EVALARENA_BACKEND_IMAGE:-evalarena-backend:engineering-ui}
   build: .
   init: true
   environment: &backend-environment
@@ -127,7 +127,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ${EVALARENA_FRONTEND_IMAGE:-evalarena-dashboard:local}
+    image: ${EVALARENA_FRONTEND_IMAGE:-evalarena-dashboard:engineering-ui}
     build: ./frontend
     ports:
       - "127.0.0.1:${DASHBOARD_PORT:-8080}:8080"

@@ -102,7 +102,7 @@ class RAGPipeline:
             raise ValueError("Generation context budget exceeded")
         return prompt
 
-    def ask(
+    def retrieve_evidence(
         self,
         question,
         top_k=3,
@@ -114,8 +114,6 @@ class RAGPipeline:
 
         if not question.strip() or len(question) > 2000 or injected(question):
             raise ValueError("Question cannot be empty.")
-
-        start = perf_counter()
 
         # Retrieve relevant document chunks.
         retrieval_start = perf_counter()
@@ -152,6 +150,11 @@ class RAGPipeline:
             "omitted_for_budget": omitted,
             "quarantined_count": quarantined,
         }
+        return retrieved_chunks, context_info, retrieval_time
+
+    def ask(self, question, top_k=3, min_score=0.3):
+        start = perf_counter()
+        retrieved_chunks, context_info, retrieval_time = self.retrieve_evidence(question, top_k, min_score)
         # Avoid generation when no evidence is found.
         if not retrieved_chunks:
             return {

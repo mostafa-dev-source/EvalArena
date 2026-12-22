@@ -1,0 +1,173 @@
+.overview {
+  --panel-gap: 16px;
+  --panel-pad: 18px;
+  container-type: inline-size;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: var(--panel-gap);
+  margin-bottom: var(--panel-gap);
+}
+.stat-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px var(--panel-pad);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+}
+.stat-card.models { --symbol: var(--plot) }
+.stat-card.datasets { --symbol: var(--info) }
+.stat-card.experiments { --symbol: var(--plot-success) }
+.stat-card.jobs { --symbol: var(--warning) }
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--symbol) .8px, transparent 1px) right center / 9px 9px;
+  mask-image: linear-gradient(100deg, transparent 38%, black);
+  opacity: .23;
+}
+.stat-card > span { max-width: 70% }
+.stat-card:hover { border-color: var(--symbol) }
+.stat-card strong { font-size: 31px; letter-spacing: -.04em; line-height: 1.2; color: var(--ink); font-weight: 650; max-width: 68% }
+.resource { position: absolute; width: min(28%, 72px); right: 6%; top: 50%; transform: translateY(-50%); color: var(--symbol); z-index: -1 }
+
+.overview-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(296px, 28%);
+  gap: var(--panel-gap);
+  align-items: start;
+}
+.activity { grid-row: span 2; align-self: stretch }
+.activity, .recent { min-width: 0 }
+.overview .card { margin: 0; padding: 0 }
+.overview .card-heading { margin: 0; padding: 11px var(--panel-pad); min-height: 52px; border-bottom: 1px solid var(--line) }
+.overview .text-button { margin-right: -5px }
+.overview :is(.empty, .error) { margin: var(--panel-pad) }
+.overview .card-note { margin: 0; padding: 11px var(--panel-pad); font-size: 12px; border-top: 1px solid var(--line) }
+.activity .card { height: 100%; display: flex; flex-direction: column }
+.activity .table-wrap { flex: 1; border-radius: 0 0 var(--radius) var(--radius) }
+.activity table { height: 100% }
+.overview :is(th,td) { padding: 9px 8px; white-space: nowrap }
+.overview tr > :first-child { padding-left: var(--panel-pad) }
+.overview tr > :last-child { padding-right: var(--panel-pad) }
+.overview tbody tr { height: 62px }
+.activity :is(th,td):nth-child(4) { text-align: center }
+.activity td:last-child { padding-left: 0; padding-right: 8px; width: 40px }
+.overview .mono { font-size: 11.5px; line-height: 1.25 }
+.overview .progress { max-width: 128px }
+.overview .progress span { text-align: right; min-width: 32px }
+.recent td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 140px }
+.recent td:last-child { color: var(--muted) }
+.recent meter { width: 54px; height: 6px; vertical-align: middle; margin-right: 9px; background: var(--track); border: none; border-radius: 3px }
+.recent meter::-webkit-meter-bar { height: 6px; background: var(--track); border: none }
+.recent meter::-webkit-meter-optimum-value { background: var(--plot); border-radius: 3px }
+.recent meter::-moz-meter-bar { background: var(--plot); border-radius: 3px }
+
+.distribution {
+  display: grid;
+  grid-template-columns: minmax(90px, 40%) minmax(0,1fr);
+  align-items: center;
+  gap: 8%;
+  padding: 16px var(--panel-pad);
+}
+.ring { position: relative; display: grid; place-items: center; align-content: center; aspect-ratio: 1; width: 100%; max-width: 112px; margin: auto }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.ring strong { font-size: 22px; line-height: 1.2; font-weight: 650; max-width: 78%; text-align: center }
+.ring span { color: var(--muted); font-size: 12px }
+.distribution dl, .distribution dd { margin: 0 }
+.distribution dl { display: grid; gap: 10px; font-size: 13px }
+.distribution dl > div, .distribution dt { display: flex; align-items: center; gap: 8px; color: var(--text) }
+.distribution dl > div { justify-content: space-between }
+.distribution dd { color: var(--ink); font-weight: 650 }
+.overview .service-list { padding: 1px var(--panel-pad) 4px }
+.overview .service-list > div { min-height: 40px; padding-block: 7px }
+.service-list .badge { background: transparent; padding: 0 }
+.badge-noresponse { color: var(--warning) }
+.quick-actions { padding: 6px 10px }
+.quick-actions a { display: flex; align-items: center; gap: 10px; border-radius: 6px; color: var(--text); font-size: 13px; padding: 11px 8px }
+.quick-actions a:hover { background: var(--subtle); color: var(--accent) }
+.quick-actions svg { width: 16px; height: 16px; color: var(--accent); flex: none }
+.quick-actions svg:last-child { margin-left: auto; color: var(--muted) }
+
+/* With fewer than four jobs, let the experiment list move up beside health. */
+@container (width > 985px) {
+  .overview-panels:not(:has(.activity tr:nth-child(4))) .activity { grid-row: auto; height: auto; align-self: start }
+  .overview-panels:not(:has(.activity tr:nth-child(4))) .recent { grid-area: 2 / 1 / 4 / 2 }
+}
+@container (max-width: 1070px) {
+  .stats-grid, .overview-panels { --panel-gap: 12px; --panel-pad: 14px }
+  .resource { width: 23%; right: 5% }
+  .overview th, .overview td { padding-inline: 6px }
+  .activity .progress { max-width: 100px }
+  .recent meter { width: 38px }
+}
+@container (max-width: 985px) {
+  .overview-panels { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .activity, .recent, .overview-panels > .card:last-child { grid-column: 1 / -1; grid-row: auto }
+  .overview-panels > .card { align-self: stretch }
+  .distribution { padding-block: 32px }
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr }
+  .stat-card > span { max-width: none }
+  .resource { top: auto; bottom: 11%; width: min(26%, 64px); transform: none }
+}
+@container (max-width: 730px) {
+  .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+  .stat-card { padding-block: 13px; gap: 5px }
+  .stat-card strong { font-size: 26px }
+  .overview .card-heading { min-height: 48px; padding-block: 8px }
+  .overview h2 { font-size: 15px }
+}
+@container (max-width: 635px) {
+  .overview-panels, .quick-actions { grid-template-columns: minmax(0,1fr) }
+  .overview-panels > .card:nth-child(2) { grid-row: 1 }
+  .distribution { padding: 13px 7%; gap: 10% }
+  .ring { max-width: 96px }
+  .overview .card-heading { gap: 3px }
+  .overview table, .overview tbody { display: block }
+  .overview thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .overview tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto 34px;
+    gap: 8px;
+    align-items: center;
+    height: auto;
+    padding: 13px var(--panel-pad);
+    border-bottom: 1px solid var(--line);
+  }
+  .overview tbody tr:last-child { border: none }
+  .overview tbody tr > td:nth-child(n) { padding: 0; border: 0; font-size: 12px }
+  .overview tbody td:first-child { font-size: 13px; white-space: normal; overflow-wrap: anywhere; grid-column: 1 }
+  .activity td:nth-child(2) { grid-column: 2 }
+  .activity td:nth-child(3) { grid-column: 1 / 3; grid-row: 2 }
+  .activity .progress { max-width: none }
+  .activity td:nth-child(4) { grid-column: 1; grid-row: 3; text-align: left; color: var(--muted) }
+  .activity td:nth-child(4)::before { content: "Priority " }
+  .activity td:nth-child(5) { grid-area: 3 / 2 / 4 / 4; justify-self: end }
+  .activity td:last-child { grid-area: 1 / 3 / 3 / 4; width: auto }
+  .activity .icon-button { background: var(--subtle); color: var(--accent); min-height: 38px }
+  .recent tbody tr { grid-template-columns: minmax(0, 1fr) auto }
+  .recent td:first-child { min-width: 0 }
+  .recent td:nth-child(2) { grid-area: 2 / 1; white-space: normal; overflow-wrap: anywhere }
+  .recent td:nth-child(3) { grid-area: 1 / 2; justify-self: end }
+  .recent td:nth-child(4) { grid-area: 2 / 2; justify-self: end }
+  .recent td:nth-child(4)::before { content: "Test accuracy "; color: var(--muted) }
+  .recent td:last-child { grid-column: 1 / -1 }
+  .recent meter { display: none }
+}
+@container (max-width: 370px) {
+  .stat-card { font-size: 12px; padding: 10px 12px }
+  .overview .card-heading { padding-inline: 12px }
+  .overview .text-button { font-size: 12px; gap: 4px }
+  .resource { width: 24% }
+}

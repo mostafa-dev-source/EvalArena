@@ -1,20 +1,21 @@
 
+import os
+from unittest.mock import Mock, patch
+
 import pytest
-
 from fastapi.testclient import TestClient
-from unittest.mock import Mock
-
-from evalarena.api.main import app
 
 from evalarena.api.dependencies import (
     get_llm_service,
 )
-
+from evalarena.api.main import app
 from evalarena.api.schemas.llm import (
     GenerationResponse,
+    ModelCatalogResponse,
+    OllamaGenerationResponse,
 )
-
 from evalarena.api.services.llm_service import (
+    LLMService,
     ModelUnavailableError,
 )
 
@@ -39,6 +40,21 @@ def service():
         generated_tokens=4,
         total_tokens=8,
         generation_time=0.5,
+        tokens_per_second=8.0,
+    )
+    mock.list_models.return_value = ModelCatalogResponse(models=[
+        {"id": "qwen2.5:1.5b", "name": "qwen2.5:1.5b", "provider": "ollama"},
+    ])
+    mock.generate_ollama.return_value = OllamaGenerationResponse(
+        model_name="qwen2.5:1.5b",
+        prompt="Write one sentence.",
+        strategy="greedy",
+        full_text="Write one sentence.Ready.",
+        generated_text="Ready.",
+        input_tokens=4,
+        generated_tokens=2,
+        total_tokens=6,
+        generation_time=0.25,
         tokens_per_second=8.0,
     )
 
@@ -75,6 +91,100 @@ def test_model_info(client, service):
     )
 
     service.get_info.assert_called_once()
+
+
+def test_available_models(client, service):
+    response = client.get("/api/v1/llm/models")
+
+    assert response.status_code == 200
+    assert response.json()["models"] == [
+        {
+            "id": "qwen2.5:1.5b",
+            "name": "qwen2.5:1.5b",
+            "provider": "ollama",
+            "parameter_size": None,
+            "size_bytes": None,
+        }
+    ]
+    service.list_models.assert_called_once()
+
+
+def test_model_catalog_includes_only_usable_local_checkpoint(tmp_path):
+    (tmp_path / "config.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "model.safetensors").touch()
+    ollama = Mock()
+    ollama.list_models.return_value = [
+        {"name": "qwen2.5:1.5b", "parameter_size": "1.5B", "size_bytes": 100}
+    ]
+    service = LLMService(model_path=tmp_path, ollama_generator=ollama)
+
+    catalog = service.list_models()
+
+    assert [model.id for model in catalog.models] == ["evalarena-gpt2", "qwen2.5:1.5b"]
+    assert catalog.models[0].provider == "local"
+    assert catalog.models[1].provider == "ollama"
+
+
+@pytest.mark.parametrize("error", [RuntimeError("bad metadata"), TimeoutError("offline")])
+def test_offline_ollama_preserves_local_catalog_and_recovers(tmp_path, error):
+    (tmp_path / "config.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "model.safetensors").touch()
+    ollama = Mock()
+    ollama.list_models.side_effect = [error, [{"name": "qwen2.5:1.5b"}]]
+    service = LLMService(model_path=tmp_path, ollama_generator=ollama)
+    assert [m.id for m in service.list_models().models] == ["evalarena-gpt2"]
+    assert [m.provider for m in service.list_models().models] == ["local", "ollama"]
+
+
+def test_unmounted_checkpoint_does_not_mask_ollama_failure(tmp_path):
+    ollama = Mock()
+    ollama.list_models.side_effect = [TimeoutError(), [{"name": "qwen2.5:1.5b"}]]
+    service = LLMService(model_path=tmp_path, ollama_generator=ollama)
+    with pytest.raises(TimeoutError):
+        service.list_models()
+    assert [m.provider for m in service.list_models().models] == ["ollama"]
+
+
+def test_generate_with_approved_ollama_model(client, service):
+    response = client.post(
+        "/api/v1/llm/ollama/generate",
+        json={
+            "model_name": "qwen2.5:1.5b",
+            "prompt": "Write one sentence.",
+            "strategy": "top_k",
+            "temperature": 0.7,
+            "top_k": 20,
+            "max_new_tokens": 12,
+            "seed": 17,
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["model_name"] == "qwen2.5:1.5b"
+    assert data["generated_text"] == "Ready."
+    assert data["input_tokens"] == 4
+    assert data["generated_tokens"] == 2
+    assert data["tokens_per_second"] == 8.0
+    request = service.generate_ollama.call_args.args[0]
+    assert request.model_name == "qwen2.5:1.5b"
+    assert request.strategy == "top_k"
+    assert request.top_k == 20
+
+
+def test_invalid_ollama_generation_is_rejected(client, service):
+    response = client.post(
+        "/api/v1/llm/ollama/generate",
+        json={
+            "model_name": "qwen2.5:1.5b",
+            "prompt": "Write one sentence.",
+            "max_new_tokens": 257,
+            "base_url": "http://unapproved.example",
+        },
+    )
+
+    assert response.status_code == 422
+    service.generate_ollama.assert_not_called()
 
 
 def test_generate_text(client, service):
@@ -202,14 +312,6 @@ def test_invalid_http_method(client):
     assert response.status_code == 405
 
 
-
-from unittest.mock import patch
-
-from evalarena.api.services.llm_service import (
-    LLMService,
-)
-
-
 def test_lazy_loading(tmp_path):
 
     service = LLMService(model_path=tmp_path)
@@ -257,3 +359,39 @@ def test_missing_checkpoint(tmp_path):
 
     with pytest.raises(ModelUnavailableError):
         service.get_info()
+
+
+@pytest.mark.ollama
+@pytest.mark.skipif(os.getenv("EVALARENA_LIVE_TESTS") != "1", reason="Opt-in local model validation")
+def test_live_ollama_model_endpoints():
+    service = LLMService()
+    previous = app.dependency_overrides.get(get_llm_service)
+    app.dependency_overrides[get_llm_service] = lambda: service
+    try:
+        with TestClient(app) as client:
+            catalog = client.get("/api/v1/llm/models")
+            assert catalog.status_code == 200
+            models = catalog.json()["models"]
+            names = [model["name"] for model in models]
+            assert "embeddinggemma:latest" not in names
+            model_name = next(model["id"] for model in models if model["provider"] == "ollama")
+            response = client.post(
+                "/api/v1/llm/ollama/generate",
+                json={
+                    "model_name": model_name,
+                    "prompt": "Reply with exactly READY.",
+                    "strategy": "greedy",
+                    "max_new_tokens": 8,
+                },
+            )
+        assert response.status_code == 200
+        result = response.json()
+        assert result["generated_text"].strip()
+        assert result["generation_time"] > 0
+        assert result["generated_tokens"] > 0
+        assert result["total_tokens"] == result["input_tokens"] + result["generated_tokens"]
+    finally:
+        if previous is None:
+            app.dependency_overrides.pop(get_llm_service, None)
+        else:
+            app.dependency_overrides[get_llm_service] = previous

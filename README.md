@@ -179,6 +179,14 @@ Run the local API on loopback. Supported persisted workflow endpoints include:
 
 See the [API reference](documents/platform_api.md) for authentication, request schemas and other endpoints.
 
+### LLM model catalog and generation
+
+The authenticated `GET /api/v1/llm/models` catalog lists the mounted EvalArena GPT-2 checkpoint and installed Ollama completion models, excluding embedding-only models.
+
+`POST /api/v1/llm/ollama/generate` accepts installed model names and bounded generation settings. The existing `POST /api/v1/llm/generate` GPT-2 contract is unchanged.
+
+Ollama admission control is process-local. It does not coordinate across API processes or Celery workers, gate training workloads, or provide a global concurrency limit.
+
 ### 4. Run tests
 
 ```bash

@@ -8,6 +8,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     && pip install --no-deps --report /opt/evalarena/torch-install.json \
         --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3" \
     && pip install -r requirements-runtime.txt \
+    && if [ "$(uname -m)" = x86_64 ]; then \
+         echo 'torchao==0.18.0 --hash=sha256:6540b148e40ba81cbd4de86392225a076a1591146e9cebb099b3b234ba9feebe' \
+           | python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /dev/stdin \
+         && python -c 'from torchao.quantization import Int8DynamicActivationInt8WeightConfig, quantize_; Int8DynamicActivationInt8WeightConfig(version=2, set_inductor_config=False)'; \
+       fi \
     && pip check
 
 FROM python:3.13-slim

@@ -1,0 +1,44 @@
+# Local override for the existing review project only. Supply the existing
+# backend image, checkpoint, offline cache, and project environment.
+x-engineering-runtime: &engineering-runtime
+  image: ${EVALARENA_BACKEND_IMAGE:?Use the installed review backend image}
+  pull_policy: never
+  volumes:
+    - type: bind
+      source: ./evalarena
+      target: /app/evalarena
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${EVALARENA_MODEL_CACHE:?Use the existing Hugging Face cache}
+      target: /app/model-cache
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${EVALARENA_BASE_CHECKPOINT:?Use the existing GPT-2 checkpoint}
+      target: /app/checkpoints/evalarena-gpt2
+      read_only: true
+      bind:
+        create_host_path: false
+
+x-offline-models: &offline-models
+  OLLAMA_HOST: http://host.docker.internal:11434
+  HF_HOME: /app/model-cache
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  NLI_REVISION: ${NLI_REVISION:-b95119ce93d3e065de6214e38cd4a97b0f2f2c6d}
+  EMBEDDING_REVISION: ${EMBEDDING_REVISION:-1110a243fdf4706b3f48f1d95db1a4f5529b4d41}
+
+services:
+  api:
+    <<: *engineering-runtime
+    environment:
+      <<: *offline-models
+  worker:
+    <<: *engineering-runtime
+    environment:
+      <<: *offline-models
+      WORKER_CONCURRENCY: "1"
+      RAG_JOB_PROTOCOL: ${ENGINEERING_RAG_PROTOCOL:-nli-v3}

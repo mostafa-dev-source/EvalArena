@@ -8,6 +8,8 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+from evalarena.llm.ollama_admission import ollama_generation_slot
+
 Model = TypeVar("Model", bound=BaseModel)
 
 
@@ -46,9 +48,10 @@ class LocalOllama:
         if system:
             messages.insert(0, {"role": "system", "content": system})
         start = perf_counter()
-        response = self.client.chat(
-            model=self.model, messages=messages, format=schema, options=self.options,
-        )
+        with ollama_generation_slot():
+            response = self.client.chat(
+                model=self.model, messages=messages, format=schema, options=self.options,
+            )
         return self._record(response, start)
 
     def _record(self, response, start: float) -> Generation:
@@ -61,12 +64,13 @@ class LocalOllama:
 
     def native_tool(self, objective: str, schemas: list[dict]) -> tuple[str, dict]:
         start = perf_counter()
-        response = self.client.chat(
-            model=self.model,
-            messages=[{"role": "system", "content": "Choose exactly one listed function for this task."},
-                      {"role": "user", "content": objective}],
-            tools=schemas, options=self.options,
-        )
+        with ollama_generation_slot():
+            response = self.client.chat(
+                model=self.model,
+                messages=[{"role": "system", "content": "Choose exactly one listed function for this task."},
+                          {"role": "user", "content": objective}],
+                tools=schemas, options=self.options,
+            )
         self._record(response, start)
         calls = response.message.tool_calls or []
         if len(calls) != 1:
@@ -78,4 +82,5 @@ class LocalOllama:
         return schema.model_validate_json(response.text)
 
     def embed(self, texts: Sequence[str], *, model: str = "embeddinggemma") -> list[list[float]]:
-        return self.client.embed(model=model, input=list(texts), truncate=False).embeddings
+        with ollama_generation_slot():
+            return self.client.embed(model=model, input=list(texts), truncate=False).embeddings

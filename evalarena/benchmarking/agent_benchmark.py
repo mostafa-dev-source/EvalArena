@@ -574,15 +574,54 @@ def write_agent_reports(report: dict, directory: Path, *, charts: bool = True) -
             lines.append(f"- {result['variant']} {result['metric']} moved from {result['old']:.3f} to {result['new']:.3f}.")
     files["markdown"].write_text("\n".join(lines) + "\n", encoding="utf-8")
     if charts:
-        from matplotlib.figure import Figure
+        from xml.etree.ElementTree import Element, SubElement, tostring
 
-        figure = Figure(figsize=(9, 4), layout="constrained")
-        left, right = figure.subplots(1, 2)
-        names = [row["agent"] for row in report["leaderboard"]]
-        left.barh(names, [row["success_rate"] for row in report["leaderboard"]], color="#2878A4")
-        left.set(xlim=(0, 1), xlabel="Task success rate")
-        right.barh(names, [row["latency_ms"]["p95"] for row in report["leaderboard"]], color="#D06A35")
-        right.set(xlabel="P95 latency (ms)")
-        files["chart"] = directory / "agent_performance.png"
-        figure.savefig(files["chart"], dpi=130)
+        rows = report["leaderboard"]
+        label_width = max(180, max((len(row["agent"]) * 8 + 24 for row in rows), default=0))
+        width = label_width + 760
+        height = 100 + max(1, len(rows)) * 40
+        svg = Element("svg", {
+            "xmlns": "http://www.w3.org/2000/svg",
+            "viewBox": f"0 0 {width} {height}",
+            "font-family": "sans-serif",
+            "font-size": "14",
+            "role": "img",
+        })
+        SubElement(svg, "title").text = "EvalArena agent performance"
+        SubElement(svg, "rect", {
+            "width": str(width), "height": str(height), "fill": "#ffffff"
+        })
+
+        def label(x, y, value):
+            SubElement(svg, "text", {
+                "x": str(x), "y": str(y), "fill": "#172033"
+            }).text = str(value)
+
+        def bar(x, y, size, color):
+            SubElement(svg, "rect", {
+                "x": str(x), "y": str(y),
+                "width": str(size), "height": "22", "fill": color,
+            })
+
+        left, right = label_width, label_width + 380
+        label(20, 28, "EvalArena Agent Benchmark")
+        label(left, 58, "Task success rate")
+        label(right, 58, "P95 latency (ms)")
+
+        latency_max = max(
+            (row["latency_ms"]["p95"] for row in rows), default=0
+        ) or 1
+
+        for i, row in enumerate(rows):
+            y = 76 + i * 40
+            success = row["success_rate"]
+            latency = row["latency_ms"]["p95"]
+            label(20, y + 16, row["agent"])
+            bar(left, y, 260 * success, "#2878A4")
+            label(left + 270, y + 16, f"{success:.1%}")
+            bar(right, y, 260 * latency / latency_max, "#D06A35")
+            label(right + 270, y + 16, f"{latency:.2f}")
+
+        files["chart"] = directory / "agent_performance.svg"
+        files["chart"].write_bytes(tostring(svg, encoding="utf-8"))
     return files

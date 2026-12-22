@@ -234,7 +234,7 @@ jobs:
       - name: Prepare local deployment archives
         run: |
           mkdir -p dist
-          docker image save evalarena-backend:local evalarena-dashboard:local --output dist/evalarena-images.tar
+          docker image save evalarena-backend:engineering-ui evalarena-dashboard:engineering-ui --output dist/evalarena-images.tar
           sha256sum dist/evalarena-images.tar > dist/evalarena-images.sha256
       - name: Check the dashboard in Chromium
         env:

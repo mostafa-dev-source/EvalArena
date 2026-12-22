@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Plus } from 'lucide-react'
 import { api, logout, post, submitJob, type Job, type Metrics, type Page, type User } from './api'
-import { Badge, Card, ErrorNotice, Facts, JsonDetails, MetricList, PageHeader, Pending, number, shortId, time, useQuery } from './ui'
+import { Badge, Card, ErrorNotice, Facts, JobOptions, JsonDetails, MetricList, PageHeader, Pending, number, shortId, time, useQuery } from './ui'
 import { JobDetails } from './workspace'
+import { Quantization, RetrievalMetrics } from './benchmarks'
+import { AnswerReview, Retrieval } from './rag'
+import { AgentReview, CacheResults } from './measurements'
 
 const labels = (input: string) => {
   const parts = input.trim().split(/[\s,]+/)
@@ -16,11 +19,10 @@ export { labels }
 export function Evaluation({ user }: { user: User }) {
   const [mode, setMode] = useState('classification')
   const [result, setResult] = useState<Metrics>()
-  const [job, setJob] = useState<Job>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function evaluate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(''); setResult(undefined); setJob(undefined)
+    event.preventDefault(); setBusy(true); setError(''); setResult(undefined)
     const data = new FormData(event.currentTarget)
     try {
       if (mode === 'classification') {
@@ -28,10 +30,6 @@ export function Evaluation({ user }: { user: User }) {
         const y_pred = labels(String(data.get('prediction')))
         if (y_true.length !== y_pred.length) throw new Error('Actual and predicted arrays must have the same length.')
         setResult(await post('/evaluate', { model_name: String(data.get('model_name')), y_true, y_pred }))
-      } else if (mode === 'rag') {
-        setJob(await submitJob('rag_evaluation', Object.fromEntries(data)))
-      } else if (mode === 'retrieval') {
-        setResult(await post('/rag/query', { question: data.get('question'), top_k: Number(data.get('top_k')) }))
       } else {
         setResult(await post('/evaluate/optimization'))
       }
@@ -39,45 +37,42 @@ export function Evaluation({ user }: { user: User }) {
     finally { setBusy(false) }
   }
   return <><PageHeader title="Evaluation laboratory" description="Measure classification quality, retrieval and answer grounding, or the effect of a measured optimization." />
-    <div className="equal-panels">
-      <Card title="Evaluation configuration">
-        {user.role === 'viewer' ? <Pending empty="An AI Engineer or administrator can run evaluations." /> :
+    {user.role === 'viewer' ? <Pending empty="An engineer or administrator can run evaluations." /> : <>
+      <div className="filter-bar">
+        <label className="wide">Evaluation<select disabled={busy} value={mode}
+          onChange={event => { setMode(event.target.value); setResult(undefined); setError('') }}>
+          <option value="classification">Classification metrics</option>
+          <option value="rag">LLM and RAG answer quality</option>
+          <option value="retrieval">Retrieval and generation</option>
+          <option value="ranking">Retrieval quality metrics</option>
+          <option value="quantization">GPT-2 quantization</option>
+          <option value="optimization">Iris inference cache benchmark</option>
+        </select></label>
+      </div>
+      {mode === 'ranking' ? <RetrievalMetrics /> : mode === 'quantization' ? <Quantization /> :
+        mode === 'rag' ? <AnswerReview user={user} /> : mode === 'retrieval' ? <Retrieval user={user} lab /> :
+      <div className="equal-panels">
+        <Card title="Evaluation configuration">
           <form className="form-grid" onSubmit={evaluate}>
-            <label className="wide">Evaluation<select value={mode} onChange={event => { setMode(event.target.value); setResult(undefined); setJob(undefined) }}>
-              <option value="classification">Classification metrics</option><option value="rag">RAG answer quality and faithfulness</option>
-              <option value="retrieval">Retrieval and generation</option><option value="optimization">Iris inference cache benchmark</option>
-            </select></label>
             {mode === 'classification' && <>
               <label className="wide">Model name<input name="model_name" maxLength={100} required /></label>
               <label className="wide">Actual labels<textarea name="truth" rows={2} placeholder="0, 1, 2" required /></label>
               <label className="wide">Predicted labels<textarea name="prediction" rows={2} placeholder="0, 1, 1" required /></label>
             </>}
-            {mode === 'rag' && <>
-              <label className="wide">Question<input name="question" maxLength={2000} required /></label>
-              <label className="wide">Candidate answer<textarea name="prediction" maxLength={8000} rows={2} required /></label>
-              <label className="wide">Reference answer<textarea name="reference" maxLength={8000} rows={2} required /></label>
-              <label className="wide">Retrieved context<textarea name="context" maxLength={16000} rows={4} required /></label>
-            </>}
-            {mode === 'retrieval' && <>
-              <label className="wide">Question<input name="question" maxLength={2000} required /></label>
-              <label>Top results<input type="number" name="top_k" min="1" max="10" defaultValue="4" required /></label>
-              <p className="card-note wide">Uses the administrator-managed knowledge base and local Ollama model.</p>
-            </>}
             {mode === 'optimization' && <p className="card-note wide">Measures the same Iris inference requests with and without the existing response cache.</p>}
             {error && <div className="wide"><ErrorNotice message={error} /></div>}
             <button disabled={busy} className="primary wide">{busy ? 'Running…' : 'Run evaluation'}</button>
-          </form>}
-      </Card>
-      <Card title="Evaluation results">
-        {result ? <>
-          <MetricList data={result} fields={['accuracy', 'precision', 'recall', 'f1_score', 'total_samples', 'latency_ms',
-            'retrieval_time', 'generation_time', 'total_time', 'speedup', 'cache_hits']} />
-          {typeof result.answer === 'string' && <p className="card-note">{result.answer}</p>}
-          <JsonDetails title="Measured result and source details" value={result} />
-        </> : <Pending empty={job ? 'The RAG evaluation is running in the background.' : 'Run an evaluation to see its measurements.'} />}
-      </Card>
-    </div>
-    {job && <JobDetails id={job.id} user={user} />}
+          </form>
+        </Card>
+        <Card title="Evaluation results">
+          {result ? <>
+            {mode === 'optimization' ? <CacheResults result={result} /> :
+              <MetricList data={result} fields={['accuracy', 'precision', 'recall', 'f1_score', 'total_samples', 'latency_ms']} />}
+            <JsonDetails title="Measured result and source details" value={result} />
+          </> : <Pending empty={busy ? undefined : 'Run an evaluation to see its measurements.'} />}
+        </Card>
+      </div>}
+    </>}
   </>
 }
 
@@ -97,7 +92,11 @@ export function Agents({ selected, user }: { selected?: string; user: User }) {
   async function run(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('')
     const input = new FormData(event.currentTarget)
-    try { setSubmitted(await submitJob('agent_execution', Object.fromEntries(input))); runs.refresh() }
+    const config = { session: input.get('session'), engine: input.get('engine'), dataset: input.get('dataset') }
+    try {
+      setSubmitted(await submitJob('agent_execution', config, Number(input.get('priority')), Number(input.get('max_retries'))))
+      runs.refresh()
+    }
     catch (error) { setError((error as Error).message) }
     finally { setBusy(false) }
   }
@@ -109,6 +108,7 @@ export function Agents({ selected, user }: { selected?: string; user: User }) {
             <label className="wide">Session name<input name="session" required maxLength={80} /></label>
             <label>Engine<select name="engine"><option value="python">Python</option><option value="langgraph">LangGraph</option></select></label>
             <label>Dataset<select name="dataset"><option>Iris</option></select></label>
+            <JobOptions />
             {error && <div className="wide"><ErrorNotice message={error} /></div>}
             <button disabled={busy} className="primary wide">{busy ? 'Submitting…' : 'Run agent team'}</button>
           </form>}
@@ -121,12 +121,13 @@ export function Agents({ selected, user }: { selected?: string; user: User }) {
           </a>)}</div> : <Pending empty="No agent runs yet." /> : <Pending error={runs.error} retry={runs.refresh} />}
       </Card>
     </div>
-    {submitted && <JobDetails id={submitted.id} user={user} />}
+    {submitted && <JobDetails key={submitted.id} id={submitted.id} user={user} />}
     {selected && <Card title="Agent run and tool traces">
       {detail.data ? <>
         <Facts items={[['Objective', detail.data.objective], ['Engine', detail.data.engine],
           ['Duration (ms)', number(detail.data.duration_ms)], ['Status', <Badge status={detail.data.status} />],
           ['Review', detail.data.accepted === null ? '—' : detail.data.accepted ? 'Accepted' : 'Rejected']]} />
+        <AgentReview review={detail.data.report?.review} />
         {detail.data.report && <JsonDetails title="Agent review and task outcomes" value={detail.data.report} />}
         {traces.data ? <div className="table-wrap"><table><thead><tr><th>Tool</th><th>Role</th><th>Status</th><th>Attempt</th><th>Duration (ms)</th><th>Security or error</th></tr></thead>
           <tbody>{traces.data.items.map(attempt => <tr key={attempt.id}><td>{attempt.tool_name}</td><td>{attempt.agent_role}</td>

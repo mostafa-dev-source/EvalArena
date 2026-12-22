@@ -5,7 +5,7 @@ const password = process.env.SMOKE_PASSWORD
 
 test('signs in, submits real training, and displays its persisted result', async ({ page }) => {
   test.skip(!email || !password, 'Supply credentials for the isolated dashboard stack.')
-  await page.goto('/')
+  await page.goto('/#/overview')
   await page.getByLabel('Email address').fill(email!)
   await page.getByLabel('Password').fill(password!)
   await page.getByRole('button', { name: 'Sign in' }).click()

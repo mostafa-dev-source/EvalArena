@@ -7,6 +7,7 @@ from evalarena.rag.pgvector_retriever import DEFAULT_COLLECTION, PgVectorRetriev
 from evalarena.rag.generator import OllamaGenerator
 
 from evalarena.api.schemas.rag import (
+    RankedEvidence,
     RAGQueryRequest,
     RAGQueryResponse,
     RAGIndexRequest,
@@ -87,6 +88,21 @@ class RAGService:
                 directory=self.document_directory,
                 chunk_size=request.chunk_size,
                 overlap=request.overlap,
+            )
+
+    def rank(self, request: RAGQueryRequest) -> RankedEvidence:
+        with self.lock:
+            pipeline = self._get_pipeline()
+            if not pipeline.retriever.is_indexed():
+                raise KnowledgeBaseEmptyError("Index documents first.")
+            chunks, info, elapsed = pipeline.retrieve_evidence(
+                request.question, request.top_k, request.min_score
+            )
+            return RankedEvidence(
+                chunk_ids=[chunk["id"] for chunk in chunks],
+                retrieval_time=elapsed,
+                quarantined_count=info["quarantined_count"],
+                omitted_for_budget=info["omitted_for_budget"],
             )
 
     def query(

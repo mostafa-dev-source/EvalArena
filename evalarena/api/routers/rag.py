@@ -11,6 +11,7 @@ from evalarena.api.dependencies import (
 )
 
 from evalarena.api.schemas.rag import (
+    RankedEvidence,
     RAGQueryRequest,
     RAGQueryResponse,
     RAGIndexRequest,
@@ -66,6 +67,22 @@ def index_documents(
             status_code=503,
             detail="Document indexing unavailable.",
         )
+
+
+@router.post("/retrieval")
+def rank_evidence(
+    request: RAGQueryRequest,
+    service: RAGService = Depends(get_rag_service),
+) -> RankedEvidence:
+    """Retrieve the public ranking for evaluation without invoking the generator."""
+    try:
+        return service.rank(request)
+    except KnowledgeBaseEmptyError as exc:
+        raise HTTPException(409, "Index documents before querying.") from exc
+    except ValueError as exc:
+        raise HTTPException(422, "Invalid retrieval query.") from exc
+    except (RuntimeError, OSError, SQLAlchemyError) as exc:
+        raise HTTPException(503, "Retrieval is unavailable.") from exc
 
 
 @router.post(

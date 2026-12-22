@@ -91,7 +91,7 @@ export function JsonDetails({ value, title = 'Record details' }: { value: unknow
 }
 
 export function Facts({ items }: { items: [string, ReactNode][] }) {
-  return <dl className="facts">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  return <dl className="facts">{items.map(([label, value], i) => <div key={label + i}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 }
 
 export function MetricList({ data, fields }: { data: Metrics; fields: string[] }) {
@@ -124,7 +124,19 @@ export function LossChart({ training, validation }: { training: unknown; validat
   </figure>
 }
 
-export function More({ offset, hasMore, move }: { offset: number; hasMore: boolean; move: (offset: number) => void }) {
-  return <div className="pagination"><button disabled={offset === 0} onClick={() => move(Math.max(0, offset - 20))}>Previous</button>
-    <button disabled={!hasMore} onClick={() => move(offset + 20)}>Next <ArrowDown size={14} /></button></div>
+export function More({ offset, hasMore, move, step = 20 }: { step?: number; offset: number; hasMore: boolean; move: (offset: number) => void }) {
+  return <div className="pagination"><button disabled={offset === 0} onClick={() => move(Math.max(0, offset - step))}>Previous</button>
+    <button disabled={!hasMore} onClick={() => move(offset + step)}>Next <ArrowDown size={14} /></button></div>
+}
+
+export function JobOptions() {
+  return <details className="wide job-options">
+    <summary>Job priority and retries</summary>
+    <div className="form-grid">
+      <label>Priority<select name="priority" defaultValue="5">
+        {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{i}{i === 2 ? ' · High' : i === 5 ? ' · Normal' : i === 8 ? ' · Low' : ''}</option>)}
+      </select></label>
+      <label>Maximum retries<input type="number" name="max_retries" defaultValue="3" min="0" max="10" required /></label>
+    </div>
+  </details>
 }
