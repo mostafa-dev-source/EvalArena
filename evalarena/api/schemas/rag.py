@@ -50,6 +50,13 @@ class RAGSource(BaseModel):
     score: float = Field(ge=-1, le=1)
 
 
+class RankedEvidence(BaseModel):
+    chunk_ids: list[str]
+    retrieval_time: float = Field(ge=0)
+    quarantined_count: int = Field(ge=0)
+    omitted_for_budget: int = Field(ge=0)
+
+
 class RAGQueryResponse(BaseModel):
     citation_status: Literal["not_applicable", "missing", "invalid", "present_unverified"] | None = None
     cited_sources: list[int] = Field(default_factory=list)

@@ -6,28 +6,43 @@ from fastapi import (
 )
 
 from evalarena.api.dependencies import (
-    get_llm_service,
     get_fine_tuning_service,
+    get_llm_service,
 )
-
 from evalarena.api.schemas.llm import (
     FineTuningRequest,
     GenerationRequest,
     GenerationResponse,
+    ModelCatalogResponse,
+    OllamaGenerationRequest,
+    OllamaGenerationResponse,
 )
-
+from evalarena.api.services.fine_tuning_service import FineTuningService
 from evalarena.api.services.llm_service import (
     LLMService,
     ModelUnavailableError,
 )
 
-
-from evalarena.api.services.fine_tuning_service import FineTuningService
-
 router = APIRouter(
     prefix="/api/v1/llm",
     tags=["Language Models"],
 )
+
+
+@router.get(
+    "/models",
+    response_model=ModelCatalogResponse,
+)
+def list_models(
+    service: LLMService = Depends(get_llm_service),
+):
+    try:
+        return service.list_models()
+    except (ModelUnavailableError, RuntimeError, TimeoutError):
+        raise HTTPException(
+            status_code=503,
+            detail="Language model catalog is unavailable.",
+        )
 
 
 @router.get("/info")
@@ -68,6 +83,34 @@ def generate_text(
             status_code=422,
             detail="Invalid generation input or context length.",
         )
+
+
+@router.post(
+    "/ollama/generate",
+    response_model=OllamaGenerationResponse,
+)
+def generate_ollama_text(
+    request: OllamaGenerationRequest,
+    service: LLMService = Depends(get_llm_service),
+):
+    try:
+        return service.generate_ollama(request)
+    except TimeoutError:
+        raise HTTPException(
+            status_code=504,
+            detail="Ollama generation timed out.",
+        )
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama generation is unavailable.",
+        )
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid Ollama model or generation input.",
+        )
+
 
 @router.post("/fine-tune", status_code=201)
 def fine_tune_model(

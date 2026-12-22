@@ -15,7 +15,7 @@ from evalarena.database.connection import DatabaseConfigurationError
 
 logger = logging.getLogger(__name__)
 PUBLIC_AUTH = frozenset(
-    f"/api/v1/auth/{name}" for name in ("login", "register", "refresh", "logout", "options")
+    f"/api/v1/auth/{name}" for name in ("login", "register", "refresh", "logout", "options", "brand")
 )
 AUTH_LIMIT = """
 local count = redis.call('INCR', KEYS[1])

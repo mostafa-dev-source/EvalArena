@@ -9,14 +9,14 @@ export type Job = {
   id: string; job_type: JobType; status: string; priority: number; progress: number
   attempt_count: number; max_retries: number; experiment_id: string | null; agent_run_id: string | null
   cancellation_requested: boolean; error_message: string | null; created_at: string
-  started_at: string | null; heartbeat_at: string | null; finished_at: string | null
+  queued_at: string | null; started_at: string | null; heartbeat_at: string | null; finished_at: string | null
 }
 export type Metrics = Record<string, unknown>
 export type JobPage = { items: Job[]; has_more: boolean }
 export type Experiment = {
   experiment_id: string; model: string; dataset: string | null; status: string; experiment_type: string
   accuracy: number | null; training_time: number | null; timestamp: string
-  evaluation_protocol?: string; dataset_version_id?: string; parameters?: Metrics
+  model_version_id?: string; evaluation_protocol?: string; dataset_version_id?: string; parameters?: Metrics
 }
 export type System = { api: boolean; postgresql: boolean; redis: boolean; workers: number | null; queue_depth: number | null }
 
@@ -67,7 +67,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const send = () => {
     const headers = new Headers(init.headers)
     if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken)
-    if (init.body) headers.set('Content-Type', 'application/json')
+    if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
     return fetchWithCookie(path, { ...init, headers })
   }
   let response = await send()
@@ -97,6 +97,6 @@ export async function logout(): Promise<void> {
 
 export const post = <T,>(path: string, body?: unknown) =>
   api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
-export const submitJob = (job_type: JobType, configuration: Metrics, priority = 5) =>
+export const submitJob = (job_type: JobType, configuration: Metrics, priority = 5, max_retries?: number) =>
   api<Job>('/jobs', { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() },
-    body: JSON.stringify({ job_type, configuration, priority }) })
+    body: JSON.stringify({ job_type, configuration, priority, max_retries }) })

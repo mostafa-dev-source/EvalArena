@@ -1,0 +1,59 @@
+.mv { min-height:100dvh; background:radial-gradient(ellipse at 50% -15%,var(--accent-soft),transparent 55%),var(--canvas) }
+.mv-bar { display:flex;align-items:center;gap:24px;min-height:72px;padding:14px max(4vw,18px);background:var(--surface);border-bottom:1px solid var(--border) }
+.mv-bar>a:first-child { margin-right:auto }
+.mv-bar>a,.mv-bar button { font-weight:600;font-size:13px }
+.mv-bar .brand { color:var(--ink) }
+.mv-main { width:min(720px,100% - 36px);margin:auto;padding:clamp(32px,6vh,74px) 0 84px }
+.mv-main h1 { font-size:clamp(29px,4vw,43px);letter-spacing:-.045em;line-height:1.14 }
+.mv-main h2 { display:flex;align-items:center;gap:9px;margin:0;font-size:18px;letter-spacing:-.025em;color:var(--ink) }
+.mv-main p,.mv-main small,.mv-main footer { color:var(--muted);line-height:1.6 }
+.mv-main small { display:block;font-size:12px }
+.mv-main .mv-kicker { color:var(--accent);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 }
+.mv-main .mv-lead { margin:12px 0 28px;font-size:16px;max-width:580px }
+.mv-card { background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 28px #17285008;
+  display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(18px,4vw,32px);margin:22px 0 15px;gap:17px }
+.mv-card form { display:grid;grid-template-columns:minmax(0,1fr);gap:16px }
+.mv-card label { font-size:14px }
+.mv-card input:not([type=checkbox]),.mv-card select { padding:11px;min-height:44px;width:100%;max-width:100%;text-overflow:ellipsis }
+.mv-card .mv-start { min-height:48px;font-size:15px }
+.mv-switch { padding:4px;border-radius:11px;background:var(--subtle);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px }
+.mv-switch button { background:transparent;color:var(--muted);border:1px solid transparent;padding:6px }
+.mv-switch [aria-pressed=true] { background:var(--surface);border-color:var(--border);color:var(--ink);box-shadow:0 1px 4px #1324450b }
+.mv-main details { border-top:1px solid var(--line);padding:12px 0 0 }
+.mv-main summary { font-weight:600;cursor:pointer;list-style:none;color:var(--text) }
+.mv-main summary::before { content:'+';font:16px var(--mono);color:var(--accent);margin-right:9px }
+.mv-main details[open]>summary::before { content:'−' }
+.mv-main details[open]>summary { margin-bottom:12px }
+.mv-main details>small { margin-top:10px }
+.mv-main details p,.mv-main li { margin:6px 0 }
+.mv-main pre { font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:9px;background:var(--subtle);margin:6px 0 }
+.mv-main iframe { width:100%;border:1px solid var(--border);border-radius:8px;height:66vh;background:white }
+.mv-main progress { width:100%;height:9px;accent-color:var(--button) }
+.mv-main footer,.mv-inline,.mv-actions,.mv-score { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+.mv-main footer { font-size:12px }
+.mv-inline { justify-content:space-between }
+.mv-main summary .mv-inline { display:inline-flex;width:calc(100% - 24px);vertical-align:middle }
+.mv-score { gap:22px }
+.mv-score strong { font-size:32px;letter-spacing:-.045em;color:var(--accent) }
+.mv-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:15px 0 }
+.mv-grid label { flex-direction:row;align-items:center;font-weight:500;gap:8px }
+.mv-grid input { accent-color:var(--button);width:16px;height:16px;min-height:16px }
+.mv-history { margin-top:36px }
+.mv-history h2 { margin-bottom:12px }
+.mv-history a { display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:15px 5px;border-bottom:1px solid var(--border);font-weight:600;color:var(--ink) }
+.mv-history a:hover { color:var(--accent);background:var(--hover) }
+.mv-history small { font-weight:400;margin-top:3px }
+.mv .badge-passed { background:var(--positive-soft);color:var(--positive) }
+.mv .badge-error,.mv .badge-blocked { background:var(--negative-soft);color:var(--negative) }
+@media(max-width:550px){
+ .mv-bar { gap:10px;flex-wrap:wrap;padding:12px 16px }
+ .mv-bar .brand { font-size:17px }
+ .mv-bar .brand svg { width:23px }
+ .mv-bar a,.mv-bar button,.mv-switch button { font-size:12px }
+ .mv-card { padding:16px }
+ .mv-main .mv-lead { font-size:14px }
+ .mv-main footer { display:block }
+ .mv-history a { gap:7px }
+ .mv-main .badge { font-size:11px }
+ .mv-main summary .mv-inline { gap:4px }
+}

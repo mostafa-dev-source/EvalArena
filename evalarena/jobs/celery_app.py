@@ -16,6 +16,7 @@ celery_app = Celery(
     include=[
         "evalarena.jobs.tasks.health_tasks",
         "evalarena.jobs.tasks.training_tasks",
+        "evalarena.verity.tasks",
     ],
 )
 

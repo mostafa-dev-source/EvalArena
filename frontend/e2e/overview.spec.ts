@@ -4,7 +4,7 @@ test('keeps navigation accessible and overview cards contained as the viewport c
   const { SMOKE_EMAIL, SMOKE_PASSWORD } = process.env
   test.skip(!SMOKE_EMAIL || !SMOKE_PASSWORD, 'Supply credentials for the isolated dashboard stack.')
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#/overview')
   await page.getByLabel('Email address').fill(SMOKE_EMAIL!)
   await page.getByLabel('Password').fill(SMOKE_PASSWORD!)
   await page.getByRole('button', { name: 'Sign in' }).click()

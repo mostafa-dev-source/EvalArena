@@ -1,4 +1,4 @@
-# Registers EvalArena API routes and translates database failures safely.
+# Registers API routes and translates database failures safely.
 import logging
 
 from fastapi import FastAPI, Request
@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from evalarena.api.routers import auth, jobs, monitoring, persistence, platform
+from evalarena.api.routers import auth, jobs, monitoring, persistence, platform, verity
+from evalarena.verity import BRAND
 from evalarena.api.access import authorize_request
 from evalarena.api.security import AuthUnavailable, settings
 from evalarena.database.connection import DatabaseConfigurationError
@@ -22,7 +23,7 @@ from evalarena.api.routers import (
 
 
 app = FastAPI(
-    title="EvalArena API",
+    title=BRAND + " API",
     description="AI Testing and Training Laboratory",
     version="0.1.0",
 )
@@ -42,7 +43,8 @@ def root():
     return {
         "name": "EvalArena",
         "version": "0.1.0",
-        "message": "Welcome to EvalArena API",
+        "message": "Welcome to " + BRAND + " API",
+        "display_name": BRAND,
     }
 
 
@@ -84,6 +86,13 @@ app.include_router(jobs.router)
 app.include_router(auth.router)
 app.include_router(platform.router)
 app.include_router(monitoring.router)
+app.include_router(verity.router)
+
+
+@app.get("/api/v1/auth/brand", include_in_schema=False)
+def product_name():
+    return {"name": BRAND}
+
 app.middleware("http")(authorize_request)
 app.add_middleware(RequestSizeLimit)
 app.middleware("http")(observe_request)

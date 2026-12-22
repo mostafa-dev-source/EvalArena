@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Activity, Beaker, Boxes, BrainCircuit, ChevronRight, CircleUserRound, Database, FlaskConical,
-  Gauge, LayoutDashboard, Layers3, LogOut, Menu, Moon, PanelLeft, ShieldCheck, Sun, X } from 'lucide-react'
+  Gauge, LayoutDashboard, Layers3, LogOut, Menu, Moon, PanelLeft, SquareTerminal, ShieldCheck, Sun, X } from 'lucide-react'
 import { api, login, logout, onExpired, refreshSession, type User } from './api'
 import { ErrorNotice, Pending, useQuery } from './ui'
 import { Catalog, Experiments, Jobs, Monitoring, Overview, Training } from './workspace'
 import { Account, Admin, Agents, Evaluation } from './labs'
+import { Playground } from './playground'
 import './styles.css'
 import './shell.css'
 import './overview.css'
+import './engineering.css'
+import { Laboratory } from './verity'
+
+let brand = 'Axis'
+let workflow = false
 
 const navigation = [
   ['Workspace', [
@@ -16,6 +22,7 @@ const navigation = [
   ]],
   ['AI engineering', [
     ['training', 'Training lab', FlaskConical], ['experiments', 'Experiments', Beaker],
+    ['playground', 'LLM Playground', SquareTerminal],
     ['evaluation', 'Evaluation lab', Gauge], ['agents', 'Agent lab', BrainCircuit],
   ]],
   ['Operations', [['jobs', 'Job center', Layers3], ['monitoring', 'Monitoring', Activity]]],
@@ -29,7 +36,7 @@ function Brand() {
       <path fill="currentColor" opacity=".76" d="m2 18 5-3 11 6 11-6 5 3-16 9z"/>
       <path fill="currentColor" opacity=".5" d="m2 26 5-3 11 6 11-6 5 3-16 9z"/>
     </svg>
-    <span>EvalArena</span>
+    <span>{brand}</span>
   </div>
 }
 
@@ -68,8 +75,8 @@ function Login({ signedIn }: { signedIn: (user: User) => void }) {
     finally { setBusy(false) }
   }
   return <main className="signin"><ThemeSwitch /><Brand /><section className="signin-card">
-    <h1>{register ? 'Create an account' : 'Sign in to EvalArena'}</h1>
-    <p>Access your training jobs, evaluation results, and experiments.</p>
+    <h1>{register ? 'Create an account' : 'Sign in to '+brand}</h1>
+    <p>Evaluate your models and review private technical reports.</p>
     <form onSubmit={submit}>
       <label>Email address<input type="email" name="email" autoComplete="username" required maxLength={254} /></label>
       <label>Password<input type="password" name="password" autoComplete={register ? 'new-password' : 'current-password'}
@@ -85,7 +92,7 @@ function Login({ signedIn }: { signedIn: (user: User) => void }) {
 
 function currentRoute() {
   const [page, raw] = window.location.hash.replace(/^#\/?/, '').split('/')
-  return { page: page || 'overview', id: raw && /^[a-f0-9-]{32,36}$/i.test(raw) ? raw : undefined }
+  return { page: page || (workflow ? 'lab' : 'overview'), id: raw && /^[a-f0-9-]{32,36}$/i.test(raw) ? raw : undefined }
 }
 
 function App() {
@@ -128,7 +135,7 @@ function App() {
   const screens = {
     overview: <Overview user={user} />, models: <Catalog key="models" datasets={false} user={user} />,
     datasets: <Catalog key="datasets" datasets user={user} />, training: <Training user={user} />,
-    experiments: <Experiments selected={route.id} />, evaluation: <Evaluation user={user} />,
+    playground: <Playground user={user} />, experiments: <Experiments selected={route.id} />, evaluation: <Evaluation user={user} />,
     agents: <Agents selected={route.id} user={user} />, jobs: <Jobs selected={route.id} user={user} />,
     monitoring: <Monitoring />, account: <Account user={user} />,
     admin: user.role === 'admin' ? <Admin user={user} /> : <ErrorNotice message="Administrator access is required." />,
@@ -137,10 +144,19 @@ function App() {
     try { await logout(); setSessionError('') }
     catch { setSessionError('Sign-out could not be confirmed. Try again.') }
   }
+  if (route.page === 'lab') return <div className="mv">
+    <header className="mv-bar"><a href="#/lab"><Brand /></a>
+      <a href="#/overview">Advanced tools</a><ThemeSwitch />
+      <button className="text-button" onClick={()=>void signOut()}>Sign out</button>
+    </header>
+    {sessionError && <ErrorNotice message={sessionError} />}
+    <Laboratory user={user} id={route.id}/>
+  </div>
   const close = () => drawer.current?.close()
   const sidebar = <>
-    <a href="#/overview" className="brand-link" aria-label="EvalArena overview" onClick={close}><Brand /></a>
+    <a href={workflow?'#/lab':'#/overview'} className="brand-link" aria-label={brand+' home'} onClick={close}><Brand /></a>
     <nav aria-label="Workspace navigation">
+      {workflow && <a className="button" href="#/lab" onClick={close}>Evaluate a model</a>}
       {sections.map(({ label, items }) => <div className="nav-section" key={label}>
         <p>{label}</p>
         {items.map(([key, title, Icon]) => <a key={key} aria-current={route.page === key ? 'page' : undefined}
@@ -185,4 +201,18 @@ function App() {
 }
 
 document.documentElement.dataset.theme = initialTheme()
-createRoot(document.getElementById('root')!).render(<App />)
+async function start() {
+  try {
+    const response=await fetch('/api/v1/auth/brand',{signal:AbortSignal.timeout(4500)})
+    if (response.ok) {
+      const config=await response.json()
+      if (typeof config.name==='string' && config.name) {
+        brand=config.name
+        workflow=true
+      }
+    }
+  } catch { /* Older APIs can still serve the existing workspace. */ }
+  document.title=brand+' · Model evaluation'
+  createRoot(document.getElementById('root')!).render(<App />)
+}
+void start()

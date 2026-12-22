@@ -94,7 +94,9 @@ python -m scripts.migrate_experiments --validate-only
 python -m scripts.migrate_experiments --utc-offset 2 --verify-existing
 ```
 
-Use `POST /api/v1/train/classical`, `POST /api/v1/train/neural`, and `POST /api/v1/agent-runs` for persisted workflows. Run the API on loopback. The [database engineering report](documents/challenge_062_database_engineering.md) covers setup, the remaining API endpoints, isolated integration tests, verified backup restoration, and historical time zone verification.
+Use `POST /api/v1/train/classical`, `POST /api/v1/train/neural`, and `POST /api/v1/agents/run` for persisted workflows. The authenticated `GET /api/v1/llm/models` catalog lists the mounted EvalArena GPT-2 checkpoint and installed Ollama models advertising completion support; embedding-only models are omitted. `POST /api/v1/llm/ollama/generate` accepts only an installed model name from that catalog and bounded generation settings. The existing `POST /api/v1/llm/generate` GPT-2 contract is unchanged. Run the API on loopback. The [database engineering report](documents/challenge_062_database_engineering.md) covers setup, the remaining API endpoints, isolated integration tests, verified backup restoration, and historical time zone verification.
+
+The Ollama admission semaphore is process-local: it limits calls only within one Python process, does not coordinate across API processes or Celery worker children, and does not gate training workloads. It is not a global concurrency limit.
 
 ### Challenges #063–#068 — Platform engineering
 
